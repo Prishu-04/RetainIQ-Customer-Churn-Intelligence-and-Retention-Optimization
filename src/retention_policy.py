@@ -24,11 +24,11 @@ CENT = Decimal("0.01")
 
 @dataclass(frozen=True)
 class Campaign:
-    budget_usd: float = config.BUDGET_USD
-    cost_usd: float = config.OFFER_COST_USD
-    margin: float = config.GROSS_MARGIN
-    save_rate: float = config.SAVE_RATE
-    usd_per_gbp: float = config.USD_PER_GBP
+    budget_usd: Decimal = Decimal(config.BUDGET_USD)
+    cost_usd: Decimal = Decimal(config.OFFER_COST_USD)
+    margin: Decimal = Decimal(str(config.GROSS_MARGIN))
+    save_rate: Decimal = Decimal(str(config.SAVE_RATE))
+    usd_per_gbp: Decimal = Decimal(str(config.USD_PER_GBP))
 
     def __post_init__(self):
         for name, value in vars(self).items():
@@ -67,11 +67,14 @@ def select_targets(predictions, campaign):
         pool = rows[rows.expected_net_usd.gt(0)] if policy == "C" else rows
         ranked = pool.sort_values([score, "customer_id"], ascending=[False, True])
         rows[f"target_{policy}"] = rows.index.isin(ranked.index[:capacity])
+    rows.attrs["campaign"] = campaign
     return rows
 
 
 def evaluate_targets(decisions, labels, campaign):
     """Use outcomes only after all three selections have been fixed."""
+    if decisions.attrs.get("campaign") != campaign:
+        raise ValueError("Selection and evaluation assumptions differ")
     if (set(labels) != {*KEY, "label_end", "churn"} or labels.isna().any().any()
             or not labels.churn.isin([0, 1]).all()
             or not labels.label_end.eq(labels.cutoff_date + config.PREDICTION_HORIZON).all()):
@@ -131,7 +134,7 @@ def plot_profit(results):
         ax.spines[:].set_visible(False)
         ax.set_axisbelow(True)
         ax.grid(axis="y", color="#DCE3EC")
-        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v:,.0f}"))
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{'-' if v < 0 else ''}${abs(v):,.0f}"))
         ax.margins(y=.18)
     config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(config.FIGURES_DIR / "policy_profit.png", dpi=150)
