@@ -287,7 +287,7 @@ The [policy comparison](reports/policy_comparison.md) explains the simulated pro
 
 ### Phase 8 Streamlit dashboard
 
-From the project root, with `vnv` active and the pinned dependencies installed, run `streamlit run app/streamlit_app.py`. Open [the local dashboard](http://127.0.0.1:8501). Only `artifacts/demo/scores.parquet` and `artifacts/demo/outcomes.parquet` are needed as data inputs. The dashboard does not load the workbook, model or full feature tables.
+From the project root, with `vnv` active and the pinned dependencies installed, run `streamlit run app/streamlit_app.py`. Open [the local dashboard](http://127.0.0.1:8501). Keep `scores.parquet`, `outcomes.parquet` and `manifest.json` together in `artifacts/demo/`. The app verifies scores against the export manifest before ranking and checks outcomes after selection. It does not load the workbook, model or full feature tables.
 
 The final test is selected initially. Switch to either validation window to compare campaigns. Adjust budget, offer cost, gross margin or save rate and use **Reset defaults** to restore the brief's inputs. Search by `IQ-` customer code and switch policies to see the actual decision, rank or reason for exclusion. The recommendation compares the three simulated results with skipping the campaign.
 
@@ -303,7 +303,7 @@ python test_dashboard.py
 Set-Location ..
 ```
 
-For Streamlit Community Cloud, use `app/streamlit_app.py` on the branch containing `.streamlit/config.toml`, `app/style.css`, the `src` package and both `artifacts/demo` files. Select Python 3.11 for the reference pins and use the root `requirements.txt`. Verify unauthenticated access in a private browser window. The default final-test Policy C card should show 333 customers, $4,995 spent and $13,007.46 simulated profit.
+For Streamlit Community Cloud, use `app/streamlit_app.py` on the branch containing `.streamlit/config.toml`, `app/style.css`, the `src` package and all three `artifacts/demo` files. Select Python 3.11 for the reference pins and use the root `requirements.txt`. Verify unauthenticated access in a private browser window. The default final-test Policy C card should show 333 customers, $4,995 spent and $13,007.46 simulated profit. Changing settings repeatedly on the same historical window is exploratory. The resulting maximum is an optimistic estimate of future performance.
 
 ## 11. Optional stretch scope
 
