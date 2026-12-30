@@ -1,18 +1,16 @@
-"""Generate the raw workbook profile with `python -m src.profile_data`."""
-
-import sys
-from pathlib import Path
-
-if __package__ is None:
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+"""Generate the raw workbook profile with `python profile_data.py` from src/."""
 
 import hashlib
 import json
+import sys
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 
 import pandas as pd
+
+if __package__ is None:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.config import PROFILE_PATH, WORKBOOK_PATH
 from src.data_loader import COLUMNS, load_transactions
@@ -88,6 +86,7 @@ def build_profile(path: Path = WORKBOOK_PATH) -> dict:
 
 
 if __name__ == "__main__":
+    print(f"Profiling {WORKBOOK_PATH.name}...", flush=True)
     profile = build_profile()
     PROFILE_PATH.parent.mkdir(parents=True, exist_ok=True)
     PROFILE_PATH.write_text(json.dumps(profile, indent=2) + "\n", encoding="utf-8")
