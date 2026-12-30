@@ -3,7 +3,7 @@
 
 **AntBox Data Scientist Intern — KIIT 2028 Batch | Take-home assessment**
 
-> The project includes ingestion, reconciliation, exploratory analysis, historical customer snapshots, 90-day inactivity labels and expanding temporal folds. Modeling, policy evaluation and deployment are pending.
+> The project includes ingestion, reconciliation, exploratory analysis, customer snapshots, 90-day labels, expanding temporal folds and out-of-time baseline and logistic predictions. Model evaluation, policy evaluation and deployment are pending.
 
 ## 1. Project description
 
@@ -240,6 +240,20 @@ Set-Location ..
 ```
 
 See the [fold calendar](reports/fold_calendar.csv), [development prevalence](reports/churn_prevalence.csv) and [temporal rules and leakage tests](reports/leakage_tests.md). Use `validation_folds()` for development. Final outcomes remain separate under `data/processed/backtest/final_test/`.
+
+### Phase 5 recency baseline and logistic regression
+
+With the verified Phase 4 files present and `vnv` active, run from the project root.
+
+```powershell
+Set-Location src
+python train.py
+Set-Location ../tests
+python test_train.py
+Set-Location ..
+```
+
+See [model decisions](reports/model_development.md) and the [run manifest](artifacts/model_manifest.json). The local `artifacts/test_predictions.parquet` contains both validation dates and the final test date. The outcomes stay in the Phase 4 label files.
 
 The following commands are planned for later phases with the environment activated.
 
