@@ -1,6 +1,10 @@
 """Run with streamlit run app/streamlit_app.py from the project root."""
 
+import hashlib
+import json
 import sys
+from decimal import Decimal
+from io import BytesIO
 from pathlib import Path
 
 import pandas as pd
@@ -22,13 +26,15 @@ DEFAULTS = dict(budget=config.BUDGET_USD, cost=config.OFFER_COST_USD,
 
 
 @st.cache_data(show_spinner=False, max_entries=6)
-def read_table(path, modified):
-    return pd.read_parquet(path)
+def read_table(data, digest):
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError("Demo file differs from the verified export")
+    return pd.read_parquet(BytesIO(data))
 
 
-def window_rows(name, day):
+def window_rows(name, day, hashes):
     path = config.DEMO_DIR / f"{name}.parquet"
-    frame = read_table(path, path.stat().st_mtime_ns)
+    frame = read_table(path.read_bytes(), hashes[name])
     if not frame.customer_id.str.fullmatch(r"IQ-[0-9]{4}", na=False).all():
         raise ValueError("Invalid demo codes")
     return frame[frame.cutoff_date.eq(day)]
@@ -58,6 +64,8 @@ def settings():
 
 
 def signed(amount):
+    if 0 < abs(amount) < Decimal("0.005"):
+        return "Gain under $0.01" if amount > 0 else "Loss under $0.01"
     return ("+" if amount > 0 else "") + money(amount)
 
 
@@ -80,7 +88,7 @@ def comparison(results):
 
 def profit_chart(results):
     values = results.simulated_net_profit_usd.tolist()
-    low, high = min(0, *values), max(0, *values)
+    low, high = min(Decimal(0), *values), max(Decimal(0), *values)
     scale = high - low or 1
     zero = float(-low / scale) * 100
     bars = []
@@ -91,8 +99,9 @@ def profit_chart(results):
             <strong>{signed(value)}</strong></div><div class="track">
             <div class="fill" style="left:{start}%;width:{width}%;background:{COLORS[key]}"></div>
             <div class="zero" style="left:{zero}%"></div></div></div>''')
+    axis = f'<div class="axis"><span>{money(low)}</span><span>{money(high)}</span></div>' if high != low else ''
     st.html('<h2 class="riq-title">Simulated net profit</h2><div class="note">USD · Bars share a zero line</div>'
-            + ''.join(bars) + '<div class="axis"><span>Loss</span><span>Gain</span></div>')
+            + ''.join(bars) + axis)
 
 
 def lookup(plan, day, capacity):
@@ -127,14 +136,20 @@ def recommendation(results, campaign, day):
     if profit > 0:
         choice = f"Choose Policy {best.policy} · {NAMES[best.policy]}."
         value = f"Targeting {best.targeted:,} customers returned {money(profit)} in simulated net profit."
+    elif not results.targeted.any():
+        choice = "Skip the campaign."
+        value = "No offers fit the budget, so all three policies have $0.00 simulated net profit."
+    elif not best.targeted:
+        choice = "Skip the campaign."
+        value = "Policy C makes no offers and breaks even at $0.00, while neither paid campaign earns a profit."
     else:
         choice = "Skip the campaign."
         value = f"Keeping the budget returns $0.00 against {money(profit)} for the best targeting option."
     risk = (f"The biggest risk is that offers save fewer than the assumed {campaign.save_rate:.0%} of would-be churners."
-            if campaign.save_rate else "With no assumed saves, every paid offer loses its cost.")
+            if profit > 0 else "The main risk of skipping is missing customers who would respond better than assumed.")
     scenario = "Default" if campaign == Campaign() else "Custom"
     st.html(f'''<section class="advice"><div class="line"><h2 class="riq-title">Business recommendation</h2>
-        <span class="note">{scenario} scenario · {day.date()} · {money(campaign.budget_usd)} budget</span></div>
+        <span class="note">{scenario} scenario · {day.date()} · {money(campaign.budget_usd)} budget · {money(campaign.cost_usd)} per offer · {campaign.margin:.0%} margin · {campaign.save_rate:.0%} save rate</span></div>
         <p><strong>{choice}</strong> {value} {risk}</p></section>''')
 
 
@@ -152,12 +167,13 @@ def main():
     day = choices[window]
     campaign = settings()
     try:
-        scores = window_rows("scores", day)
+        hashes = json.loads((config.DEMO_DIR / "manifest.json").read_text(encoding="utf-8"))
+        scores = window_rows("scores", day, hashes)
         if scores.empty:
             st.info("No eligible customers in this window. Choose another period.")
             return
         plan = select_targets(scores, campaign)
-        results = evaluate_targets(plan, window_rows("outcomes", day), campaign)
+        results = evaluate_targets(plan, window_rows("outcomes", day, hashes), campaign)
     except (OSError, ValueError, KeyError, TypeError, AttributeError, ArithmeticError):
         st.error("Campaign data is unavailable or inconsistent. Rebuild the demo files with `python src/export_demo.py` from the project root.")
         return
@@ -175,7 +191,7 @@ def main():
     with right.container(key="lookup"):
         lookup(plan, day, capacity)
     recommendation(results, campaign, day)
-    st.caption("Profit is simulated from historical inactivity and the assumed save rate. No experiment measured causal uplift.")
+    st.caption("Profit is simulated from historical inactivity and the assumed save rate. No experiment measured causal uplift. Comparing settings on the same window is exploratory and can overstate future profit.")
     with st.expander("How the simulation works"):
         st.write("Churn risk estimates the chance of no qualifying purchase over the next 90 days. "
                  "A ranks by days since last purchase, B by predicted churn and C by positive expected net value. "

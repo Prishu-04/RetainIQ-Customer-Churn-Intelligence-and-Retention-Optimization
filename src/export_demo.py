@@ -1,5 +1,7 @@
 """Build the two small dashboard inputs from verified offline artifacts."""
 
+import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -30,10 +32,13 @@ def export_demo():
     if not scores[keys].sort_values(KEY, ignore_index=True).equals(labels[keys].sort_values(KEY, ignore_index=True)):
         raise ValueError("Different prediction and outcome cohorts")
     config.DEMO_DIR.mkdir(parents=True, exist_ok=True)
+    hashes = {}
     for name, frame in [("scores", scores), ("outcomes", labels)]:
         path = config.DEMO_DIR / f"{name}.parquet"
         frame.to_parquet(path, index=False, compression="zstd")
+        hashes[name] = hashlib.sha256(path.read_bytes()).hexdigest()
         print(f"{name}: {len(frame):,} rows, {path.stat().st_size:,} bytes")
+    (config.DEMO_DIR / "manifest.json").write_text(json.dumps(hashes, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

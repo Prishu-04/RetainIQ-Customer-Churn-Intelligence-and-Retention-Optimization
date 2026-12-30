@@ -1,5 +1,7 @@
 """Streamlit interactions using the actual small deployment files."""
 
+import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -102,14 +104,33 @@ def test_lookup_rank_budget_and_policy():
     assert "greater than" in html(app, "facts")
 
 
-@pytest.mark.parametrize("state", ["missing", "empty", "corrupt", "missing_outcomes"])
+@pytest.mark.parametrize("state", ["missing", "empty", "corrupt", "missing_outcomes", "partial", "changed_label", "missing_manifest"])
 def test_artifact_errors(monkeypatch, tmp_path, state):
     path = tmp_path / "scores.parquet"
+    manifest = json.loads((config.DEMO_DIR / "manifest.json").read_text())
+    for name in manifest:
+        source = config.DEMO_DIR / f"{name}.parquet"
+        dest = tmp_path / source.name
+        if (state == "missing" and name == "scores") or (state == "missing_outcomes" and name == "outcomes"):
+            continue
+        if state == "partial":
+            rows = pd.read_parquet(source)
+            rows[rows.customer_id.ne("IQ-0001")].to_parquet(dest, index=False)
+        elif state == "changed_label" and name == "outcomes":
+            rows = pd.read_parquet(source)
+            rows["churn"] = 1 - rows.churn
+            rows.to_parquet(dest, index=False)
+        else:
+            dest.write_bytes(source.read_bytes())
+    if state == "empty":
+        frame = pd.read_parquet(config.DEMO_DIR / path.name)
+        frame.iloc[:0].to_parquet(path, index=False)
     if state == "corrupt":
         path.write_bytes(b"")
-    elif state != "missing":
-        frame = pd.read_parquet(config.DEMO_DIR / path.name)
-        (frame.iloc[:0] if state == "empty" else frame).to_parquet(path, index=False)
+    if state in ("empty", "corrupt"):
+        manifest["scores"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    if state != "missing_manifest":
+        (tmp_path / "manifest.json").write_text(json.dumps(manifest))
     monkeypatch.setattr(config, "DEMO_DIR", tmp_path)
     app = start()
     assert not app.exception
@@ -117,6 +138,19 @@ def test_artifact_errors(monkeypatch, tmp_path, state):
         assert "No eligible" in app.info[0].value
     else:
         assert "export_demo.py" in app.error[0].value
+
+
+def test_subcent_target_and_zero_save_rate():
+    app = start()
+    app.slider(key="budget").set_value(10000)
+    app.slider(key="cost").set_value(5)
+    app.selectbox[1].set_value("IQ-1674").run()
+    detail = html(app, "facts")
+    assert "Gain under $0.01" in detail and "Target · IQ-1674" in detail
+    app.slider(key="save").set_value(0).run()
+    assert "Skip · IQ-1674" in html(app, "facts")
+    assert "makes no offers" in html(app, "advice")
+    assert "$0.00" in html(app, "axis") and "Gain" not in html(app, "axis")
 
 
 def test_minimal_deployment_data():
