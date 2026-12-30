@@ -1,0 +1,221 @@
+{
+  "workbook": "online_retail_II.xlsx",
+  "sha256": "bcbe73b35f5b7babf197fb0cb983a11f5d9ff929078d4aa53d171b1f2df2e980",
+  "ingested_at_utc": "2026-12-30T12:56:33.677838+00:00",
+  "schema": {
+    "Invoice": {
+      "field": "invoice",
+      "observed_non_null_types": [
+        "int",
+        "str"
+      ]
+    },
+    "StockCode": {
+      "field": "stock_code",
+      "observed_non_null_types": [
+        "int",
+        "str"
+      ]
+    },
+    "Description": {
+      "field": "description",
+      "observed_non_null_types": [
+        "int",
+        "str"
+      ]
+    },
+    "Quantity": {
+      "field": "quantity",
+      "observed_non_null_types": [
+        "int"
+      ]
+    },
+    "InvoiceDate": {
+      "field": "invoice_date",
+      "observed_non_null_types": [
+        "datetime"
+      ]
+    },
+    "Price": {
+      "field": "unit_price",
+      "observed_non_null_types": [
+        "float",
+        "int"
+      ]
+    },
+    "Customer ID": {
+      "field": "customer_id",
+      "observed_non_null_types": [
+        "int"
+      ]
+    },
+    "Country": {
+      "field": "country",
+      "observed_non_null_types": [
+        "str"
+      ]
+    }
+  },
+  "sheets": {
+    "Year 2009-2010": {
+      "rows": 525461,
+      "source_columns": 8,
+      "first_timestamp": "2009-12-01T07:45:00",
+      "last_timestamp": "2010-12-09T20:01:00",
+      "unique_customers": 4383,
+      "unique_invoices": 28816,
+      "unique_countries": 40,
+      "missing": {
+        "invoice": 0,
+        "stock_code": 0,
+        "description": 2928,
+        "quantity": 0,
+        "invoice_date": 0,
+        "unit_price": 0,
+        "customer_id": 107927,
+        "country": 0
+      },
+      "duplicate_rows_after_first": 6865,
+      "rows_in_duplicate_groups": 13283,
+      "c_prefixed_rows": 10206,
+      "negative_quantity_rows": 12326,
+      "both_c_and_negative_rows": 10205,
+      "cancellation_flag_rows": 12327,
+      "cancellation_flag_invoices": 6713,
+      "negative_price_rows": 3,
+      "zero_price_rows": 3687,
+      "zero_quantity_rows": 0,
+      "quantity_range": [
+        -9600,
+        19152
+      ],
+      "price_gbp_range": [
+        -53594.36,
+        25111.09
+      ],
+      "signed_revenue_gbp": "9539484.634"
+    },
+    "Year 2010-2011": {
+      "rows": 541910,
+      "source_columns": 8,
+      "first_timestamp": "2010-12-01T08:26:00",
+      "last_timestamp": "2011-12-09T12:50:00",
+      "unique_customers": 4372,
+      "unique_invoices": 25900,
+      "unique_countries": 38,
+      "missing": {
+        "invoice": 0,
+        "stock_code": 0,
+        "description": 1454,
+        "quantity": 0,
+        "invoice_date": 0,
+        "unit_price": 0,
+        "customer_id": 135080,
+        "country": 0
+      },
+      "duplicate_rows_after_first": 5268,
+      "rows_in_duplicate_groups": 10147,
+      "c_prefixed_rows": 9288,
+      "negative_quantity_rows": 10624,
+      "both_c_and_negative_rows": 9288,
+      "cancellation_flag_rows": 10624,
+      "cancellation_flag_invoices": 5172,
+      "negative_price_rows": 2,
+      "zero_price_rows": 2515,
+      "zero_quantity_rows": 0,
+      "quantity_range": [
+        -80995,
+        80995
+      ],
+      "price_gbp_range": [
+        -11062.06,
+        38970
+      ],
+      "signed_revenue_gbp": "9747765.934"
+    }
+  },
+  "combined": {
+    "rows": 1067371,
+    "source_columns": 8,
+    "first_timestamp": "2009-12-01T07:45:00",
+    "last_timestamp": "2011-12-09T12:50:00",
+    "unique_customers": 5942,
+    "unique_invoices": 53628,
+    "unique_countries": 43,
+    "missing": {
+      "invoice": 0,
+      "stock_code": 0,
+      "description": 4382,
+      "quantity": 0,
+      "invoice_date": 0,
+      "unit_price": 0,
+      "customer_id": 243007,
+      "country": 0
+    },
+    "duplicate_rows_after_first": 34335,
+    "rows_in_duplicate_groups": 67242,
+    "c_prefixed_rows": 19494,
+    "negative_quantity_rows": 22950,
+    "both_c_and_negative_rows": 19493,
+    "cancellation_flag_rows": 22951,
+    "cancellation_flag_invoices": 11685,
+    "negative_price_rows": 5,
+    "zero_price_rows": 6202,
+    "zero_quantity_rows": 0,
+    "quantity_range": [
+      -80995,
+      80995
+    ],
+    "price_gbp_range": [
+      -53594.36,
+      38970
+    ],
+    "signed_revenue_gbp": "19287250.568"
+  },
+  "additional_duplicates_across_sheets": 22202,
+  "country_rows": {
+    "United Kingdom": 981330,
+    "EIRE": 17866,
+    "Germany": 17624,
+    "France": 14330,
+    "Netherlands": 5140,
+    "Spain": 3811,
+    "Switzerland": 3189,
+    "Belgium": 3123,
+    "Portugal": 2620,
+    "Australia": 1913,
+    "Channel Islands": 1664,
+    "Italy": 1534,
+    "Norway": 1455,
+    "Sweden": 1364,
+    "Cyprus": 1176,
+    "Finland": 1049,
+    "Austria": 938,
+    "Denmark": 817,
+    "Unspecified": 756,
+    "Greece": 663,
+    "Japan": 582,
+    "USA": 535,
+    "Poland": 535,
+    "United Arab Emirates": 500,
+    "Israel": 371,
+    "Hong Kong": 364,
+    "Singapore": 346,
+    "Malta": 299,
+    "Iceland": 253,
+    "Canada": 228,
+    "Lithuania": 189,
+    "RSA": 169,
+    "Bahrain": 126,
+    "Brazil": 94,
+    "Thailand": 76,
+    "Korea": 63,
+    "European Community": 61,
+    "Lebanon": 58,
+    "West Indies": 54,
+    "Bermuda": 34,
+    "Nigeria": 32,
+    "Czech Republic": 30,
+    "Saudi Arabia": 10
+  }
+}
