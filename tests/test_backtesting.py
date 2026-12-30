@@ -11,7 +11,7 @@ if __package__ is None:
 
 from src import config
 from src.backtesting import schedule, training_rows, validation_folds
-from src.churn_labelling import label_snapshot
+from src.churn_labelling import label_snapshot, load_label_ledger
 from src.feature_engineering import KEY, build_snapshot, check_snapshot
 
 
@@ -74,8 +74,19 @@ def test_full_horizon_required(ledger, development):
     truncated = ledger[ledger.invoice_date < end]
     with pytest.raises(ValueError, match="Incomplete"):
         label_snapshot(truncated, cohort)
+    outside = ledger[~ledger.invoice_date.between(cohort.cutoff_date.iloc[0], end, inclusive="left")]
+    with pytest.raises(ValueError, match="Incomplete"):
+        label_snapshot(outside, cohort)
     with pytest.raises(ValueError, match="Incomplete"):
         label_snapshot(ledger, build_snapshot(ledger, "2011-10-01"))
+
+
+def test_missing_interior_ledger_record(ledger, monkeypatch):
+    removed = ledger.index[ledger.invoice_date.ge("2011-10-01")][0]
+    read = pd.read_parquet
+    monkeypatch.setattr(pd, "read_parquet", lambda path: ledger.drop(removed) if path == config.LEDGER_PATH else read(path))
+    with pytest.raises(ValueError, match="Source reconciliation"):
+        load_label_ledger()
 
 
 def test_real_purchase_exactly_on_shared_boundary(ledger):
@@ -132,6 +143,41 @@ def test_expanding_training_and_final_isolation(ledger, development, monkeypatch
     bad.loc[0, "label_end"] = days[1] + pd.Timedelta(seconds=1)
     with pytest.raises(ValueError, match="immature"):
         training_rows(x, bad, days[1])
+
+
+def test_validation_aligns_reordered_labels(development, monkeypatch):
+    x, y = development
+    monkeypatch.setattr(pd, "read_parquet", lambda path: x if path.name == "features.parquet" else y.iloc[::-1])
+    for train, validation, targets in validation_folds():
+        day = validation.cutoff_date.iloc[0]
+        pd.testing.assert_frame_equal(targets, y[y.cutoff_date.eq(day)].reset_index(drop=True))
+        pd.testing.assert_frame_equal(train, training_rows(x, y, day.date()))
+
+
+@pytest.mark.parametrize("issue", ["missing", "duplicate", "late_event", "outcome_in_features",
+                                   "extra_label_column", "wrong_end", "invalid_target", "holdout"])
+def test_validation_rejects_bad_inputs(development, monkeypatch, issue):
+    x, y = (frame.copy() for frame in development)
+    last = y.index[-1]
+    if issue == "missing":
+        y = y.drop(last)
+    elif issue == "duplicate":
+        y = pd.concat([y, y.tail(1)])
+    elif issue == "late_event":
+        x.loc[last, "max_event_time"] = x.cutoff_date.max()
+    elif issue == "outcome_in_features":
+        x["churn"] = y.churn
+    elif issue == "extra_label_column":
+        y["future_activity"] = 1 - y.churn
+    elif issue == "wrong_end":
+        y.loc[last, "label_end"] += pd.Timedelta(days=1)
+    elif issue == "invalid_target":
+        y.loc[last, "churn"] = 2
+    elif issue == "holdout":
+        y.loc[last, "cutoff_date"] = pd.Timestamp(config.CUTOFF_DATES[-1])
+    monkeypatch.setattr(pd, "read_parquet", lambda path: x if path.name == "features.parquet" else y)
+    with pytest.raises(ValueError):
+        list(validation_folds())
 
 
 if __name__ == "__main__":

@@ -20,14 +20,17 @@ The 2,276-unit bulk threshold comes from purchases before 2010-12-01 and remains
 
 ## Executed checks
 
-`python test_backtesting.py --tb=short` from `tests/` passed **8 of 8** in 19.39 seconds using the existing `vnv` interpreter with `-s`. These are the results of the Phase 4 verification run.
+`..\vnv\python.exe -s test_backtesting.py --tb=short` from `tests/` passed **18 of 18** in 23.90 seconds during the Phase 4 review. The four regenerated Parquet files matched their previous SHA-256 hashes.
 
 | Test | Observed result |
 |---|---|
 | Calendar | Four ordered 90-day windows passed. A one-second overlap and reversed order were rejected. |
 | Development exports | All 12,823 keys and features matched Phase 3. Labels matched independently enumerated buyers and each segment's counts and rates reconciled. |
 | Final exports | The same integrity checks passed for 4,324 held-out rows. No final outcome statistics enter development reports. |
-| Incomplete horizons | Both a truncated ledger and the 2011-10-01 cutoff were rejected. |
+| Incomplete horizons | A truncated ledger, a completely empty interior horizon and the 2011-10-01 cutoff were rejected. |
+| Source coverage | Both entry points reconcile the ledger and exclusions to Phase 1 before labelling. Removing one October 2011 record failed reconciliation. |
+| Validation alignment | Reversing the labels preserved the correct outcome for every customer. Configured Python dates and equivalent timestamps selected identical training rows. |
+| Invalid fold inputs | Eight checks rejected missing or duplicate labels, a late feature event, outcome columns in features, extra label columns, an incorrect endpoint, a nonbinary target and a holdout date in development data. |
 | Shared boundary | An actual 2011-03-01 11:30 purchase was excluded from the ending window and included in the starting window. |
 | Future purchases | Removing subsequent purchases for the first cohort preserved all historical features and membership. |
 | Future cancellations | Removing subsequent cancellations preserved historical features, membership and labels. |

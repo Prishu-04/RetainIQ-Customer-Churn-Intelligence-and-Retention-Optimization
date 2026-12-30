@@ -9,7 +9,7 @@ if __package__ is None:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src import config
-from src.churn_labelling import label_snapshot
+from src.churn_labelling import label_snapshot, load_label_ledger
 from src.feature_engineering import KEY, build_snapshot, check_snapshot
 
 
@@ -22,39 +22,55 @@ def schedule(cutoffs):
     return dates
 
 
+def checked_rows(x, y):
+    """Align by customer and date, never by the order of two Parquet files."""
+    expected = {*KEY, "max_event_time", "recency_days", "frequency", "monetary_gbp",
+                "spend_90d_gbp", "avg_order_value_gbp", "tenure_days", "cancellation_rate",
+                "avg_purchase_interval_days", "unique_products", "country", "is_repeat", "is_wholesale"}
+    if set(x) != expected or set(y) != {*KEY, "label_end", "churn"}:
+        raise ValueError("Unexpected feature or label columns")
+    check_snapshot(x)
+    if not y.label_end.eq(y.cutoff_date + config.PREDICTION_HORIZON).all():
+        raise ValueError("Incorrect or immature label horizon")
+    if not y.churn.isin([0, 1]).all():
+        raise ValueError("Invalid target")
+    rows = x.merge(y, on=KEY, validate="one_to_one")
+    if len(rows) != len(x) or len(rows) != len(y):
+        raise ValueError("Feature and label keys do not align")
+    return rows
+
+
 def training_rows(features, labels, evaluation):
     """Select the exact earlier cohorts, checking maturity before exposing targets."""
     dates = schedule(config.CUTOFF_DATES)
+    evaluation = pd.Timestamp(evaluation)
     if evaluation not in dates[1:]:
         raise ValueError("Unknown evaluation cutoff")
     earlier = dates[dates < evaluation]
     x = features[features.cutoff_date.isin(earlier)]
     y = labels[labels.cutoff_date.isin(earlier)]
-    check_snapshot(x)
     if set(x.cutoff_date) != set(earlier):
         raise ValueError("Missing training cohort")
-    if (not y.label_end.eq(y.cutoff_date + config.PREDICTION_HORIZON).all()
-            or not y.label_end.le(evaluation).all()):
+    if not y.label_end.le(evaluation).all():
         raise ValueError("Incorrect or immature training horizon")
-    if not y.churn.isin([0, 1]).all():
-        raise ValueError("Invalid target")
-    rows = x.merge(y, on=KEY, validate="one_to_one")
-    if len(rows) != len(x) or len(rows) != len(y):
-        raise ValueError("Training keys do not align")
-    return rows
+    return checked_rows(x, y)
 
 
 def validation_folds():
     """Read only development files. Keep validation targets separate from features."""
     x = pd.read_parquet(config.BACKTEST_DIR / "features.parquet")
     y = pd.read_parquet(config.BACKTEST_DIR / "labels.parquet")
-    for day in schedule(config.CUTOFF_DATES)[1:-1]:
-        yield (training_rows(x, y, day), x[x.cutoff_date.eq(day)], y[y.cutoff_date.eq(day)])
+    development = schedule(config.CUTOFF_DATES)[:-1]
+    if set(x.cutoff_date) != set(development) or set(y.cutoff_date) != set(development):
+        raise ValueError("Unexpected development cutoffs")
+    for day in development[1:]:
+        validation = checked_rows(x[x.cutoff_date.eq(day)], y[y.cutoff_date.eq(day)])
+        yield training_rows(x, y, day), validation[x.columns], validation[y.columns]
 
 
 def export_backtest():
     dates = schedule(config.CUTOFF_DATES)
-    ledger = pd.read_parquet(config.LEDGER_PATH)
+    ledger = load_label_ledger()
     features = pd.read_parquet(config.FEATURE_PATH)
     check_snapshot(features)
     if set(features.cutoff_date) != set(dates):
