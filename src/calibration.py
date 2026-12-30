@@ -73,7 +73,10 @@ def prepare(x, y, future, frozen, campaign):
 
 
 def calibration_metrics(y, p):
-    if (len(y) == 0 or len(y) != len(p) or not np.isin(y, [0, 1]).all()
+    if isinstance(y, pd.Series) and isinstance(p, pd.Series) and not y.index.equals(p.index):
+        raise ValueError('Outcome and probability indexes differ')
+    y, p = np.asarray(y, dtype=float), np.asarray(p, dtype=float)
+    if (y.ndim != 1 or y.size == 0 or y.shape != p.shape or not np.isin(y, [0, 1]).all()
             or not np.all((0 <= p) & (p <= 1))):
         raise ValueError('Require aligned binary outcomes and valid probabilities')
     bins = reliability(y, p)
@@ -89,7 +92,7 @@ def assess(plans, labels, campaign, role):
     for method, plan in plans.items():
         result = evaluate_targets(plan, labels, campaign)
         aligned = plan.merge(labels, on=KEY, validate='one_to_one')
-        stats, bins = calibration_metrics(aligned.churn.to_numpy(dtype=float), aligned.churn_probability.to_numpy())
+        stats, bins = calibration_metrics(aligned.churn, aligned.churn_probability)
         meta = dict(cutoff_date=result.cutoff_date.iloc[0], role=role, variant=method)
         summaries.append({**meta, **stats})
         tables.append(bins.assign(**meta))
@@ -102,7 +105,11 @@ def assess(plans, labels, campaign, role):
 def choose(validation):
     if set(validation.role) != {'validation'} or set(validation.cutoff_date) != {config.CUTOFF_DATES[-2]}:
         raise ValueError('Method selection requires validation results only')
-    candidates = validation.set_index('variant').loc[list(METHODS)]
+    candidates = validation[validation.variant.isin(METHODS)].set_index('variant')
+    scores = candidates[['brier', 'ece']].to_numpy(dtype=float, na_value=np.nan)
+    if (not candidates.index.is_unique or len(candidates) != len(METHODS)
+            or not np.all((scores >= 0) & (scores <= 1))):
+        raise ValueError('Require one valid Brier score and ECE for every candidate')
     return min(METHODS, key=lambda k: (candidates.at[k, 'brier'], candidates.at[k, 'ece']))
 
 

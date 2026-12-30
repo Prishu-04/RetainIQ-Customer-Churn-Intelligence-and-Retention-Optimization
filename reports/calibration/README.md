@@ -6,7 +6,7 @@
 
 ## Chronological design
 
-The [Phase 5 model](../model_development.md) for September already trained on June outcomes. To reserve June exclusively for calibration, this experiment fits a separate copy of the same preprocessing and logistic regression pipeline on December and March. Within each comparison, all three variants use identical base scores. The Phase 5 reference has one additional training cohort, so differences against that column combine training history and calibration effects.
+The [Phase 5 model](../model_development.md) for September already trained on June outcomes. This experiment uses June twice in chronological order. First, June outcomes evaluate the methods fitted using March. After method selection, June outcomes fit the calibration maps for September. The experimental September base model trains on December and March only. Its raw, Platt and isotonic variants share identical base scores. The Phase 5 reference has one additional training cohort, so only comparisons against the experimental raw scores isolate the effect of calibration.
 
 | Evaluation | Base model training cutoffs | Training rows | Calibration cutoff | Calibration churners / customers | Outcomes available by | Evaluation churners / customers |
 |---|---|---:|---|---:|---|---:|

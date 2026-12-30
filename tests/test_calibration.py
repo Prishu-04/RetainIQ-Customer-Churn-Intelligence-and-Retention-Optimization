@@ -43,6 +43,31 @@ def test_timeline_and_selection(audit):
         cal.choose(metrics[metrics.role.eq('final_test')])
 
 
+@pytest.mark.parametrize('field,value', [('brier', np.nan), ('brier', -1), ('ece', np.inf), ('ece', 1.1)])
+def test_invalid_selection_metrics(audit, field, value):
+    validation = audit[0].query("role == 'validation'").copy()
+    validation.loc[validation.variant.eq('Uncalibrated'), field] = value
+    with pytest.raises(ValueError, match='valid Brier'):
+        cal.choose(validation)
+
+
+def test_selection_requires_each_candidate_once(audit):
+    validation = audit[0].query("role == 'validation'")
+    with pytest.raises(ValueError):
+        cal.choose(validation[validation.variant.ne('Platt')])
+    with pytest.raises(ValueError):
+        cal.choose(pd.concat([validation, validation.iloc[:1]]))
+
+
+def test_misaligned_metric_inputs(audit):
+    plans, labels, _ = audit[-1][0]
+    aligned = plans['Uncalibrated'].merge(labels, on=cal.KEY).set_index('customer_id')
+    with pytest.raises(ValueError, match='indexes differ'):
+        cal.calibration_metrics(aligned.churn, aligned.churn_probability.reset_index(drop=True))
+    with pytest.raises(ValueError, match='aligned'):
+        cal.calibration_metrics(aligned.churn, aligned.churn_probability.to_numpy()[:, None])
+
+
 def test_no_final_label_access_before_freeze(monkeypatch):
     events = []
     final = config.FINAL_TEST_DIR / 'labels.parquet'
