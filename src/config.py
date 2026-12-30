@@ -1,0 +1,36 @@
+"""Shared project defaults. Importing this module does not read or write data."""
+
+from datetime import date, timedelta
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = PROJECT_ROOT / "data"
+RAW_DIR = DATA_DIR / "raw"
+WORKBOOK_PATH = RAW_DIR / "online_retail_II.xlsx"
+PROCESSED_DIR = DATA_DIR / "processed"
+ARTIFACTS_DIR = PROJECT_ROOT / "artifacts"
+PREDICTIONS_PATH = ARTIFACTS_DIR / "test_predictions.parquet"
+METRICS_PATH = ARTIFACTS_DIR / "evaluation_metrics.json"
+MODEL_PATH = ARTIFACTS_DIR / "churn_model.joblib"
+REPORTS_DIR = PROJECT_ROOT / "reports"
+FIGURES_DIR = REPORTS_DIR / "figures"
+
+RANDOM_SEED = 42
+PREDICTION_HORIZON = timedelta(days=90)
+# Provisional schedule from architecture.md. Verify coverage before use.
+# History ends strictly before each cutoff. Label intervals are [cutoff, end).
+CUTOFF_DATES = (
+    date(2010, 12, 1),
+    date(2011, 3, 1),
+    date(2011, 6, 1),
+    date(2011, 9, 1),
+)
+
+# Keep source and campaign amounts separate until a currency rule is chosen.
+SOURCE_CURRENCY = "GBP"
+CAMPAIGN_CURRENCY = "USD"
+BUDGET_USD = 5_000
+OFFER_COST_USD = 15
+GROSS_MARGIN = 0.30
+SAVE_RATE = 0.25
+SPEND_LOOKBACK = timedelta(days=90)
