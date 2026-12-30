@@ -14,6 +14,8 @@ PROCESSED_DIR = DATA_DIR / "processed"
 LEDGER_PATH = PROCESSED_DIR / "transaction_ledger.parquet"
 EXCLUSIONS_PATH = PROCESSED_DIR / "excluded_lines.parquet"
 FEATURE_PATH = PROCESSED_DIR / "customer_features.parquet"
+BACKTEST_DIR = PROCESSED_DIR / "backtest"
+FINAL_TEST_DIR = BACKTEST_DIR / "final_test"
 ARTIFACTS_DIR = PROJECT_ROOT / "artifacts"
 PREDICTIONS_PATH = ARTIFACTS_DIR / "test_predictions.parquet"
 METRICS_PATH = ARTIFACTS_DIR / "evaluation_metrics.json"
@@ -24,12 +26,13 @@ QUALITY_PATH = REPORTS_DIR / "data_quality_report.csv"
 FIGURES_DIR = REPORTS_DIR / "figures"
 EDA_DIR = REPORTS_DIR / "eda"
 SNAPSHOT_SUMMARY_PATH = REPORTS_DIR / "snapshot_summary.csv"
+FOLD_CALENDAR_PATH = REPORTS_DIR / "fold_calendar.csv"
+PREVALENCE_PATH = REPORTS_DIR / "churn_prevalence.csv"
 
 RANDOM_SEED = 42
 PREDICTION_HORIZON = timedelta(days=90)
 
-# Provisional schedule from architecture.md. Verify coverage before use.
-
+# Phase 4 verifies coverage against the ledger on every export.
 # History ends strictly before each cutoff. Label intervals are [cutoff, end).
 CUTOFF_DATES = (
     date(2010, 12, 1),
