@@ -3,7 +3,7 @@
 
 **AntBox Data Scientist Intern — KIIT 2028 Batch | Take-home assessment**
 
-> The project includes ingestion, reconciliation, exploratory analysis, customer snapshots, 90-day labels, expanding temporal folds, out-of-time model evaluation and budget-constrained retention simulation. Deployment is pending.
+> The project includes ingestion, reconciliation, exploratory analysis, customer snapshots, 90-day labels, expanding temporal folds, model evaluation, budget-constrained retention simulation and a local Streamlit dashboard. Public deployment is pending.
 
 ## 1. Project description
 
@@ -283,24 +283,27 @@ Set-Location ..
 
 The [policy comparison](reports/policy_comparison.md) explains the simulated profits, signed spending and fixed planning rate of US$1.50 per £1. See the [results CSV](reports/policy_comparison.csv) and [three-sentence recommendation](reports/business_recommendation.md). Outcomes enter the simulation only after targeting is complete.
 
-The following commands are planned for later phases with the environment activated.
-
-```bash
-python -m src.pipeline
-python -m streamlit run app/streamlit_app.py
-```
-
-Configure dataset location, cutoff dates, eligibility rules, seed and campaign defaults in one place. Provide reproducible dataset acquisition instructions and run from a clean clone.
-
 ## 10. Live application
 
-A single responsive screen is sufficient. It must have:
-- Budget, offer cost, gross margin and save-rate sliders.
-- Live comparisons of net profit and ROI for all three policies on the test window.
-- Lookup for any test customer, showing predicted churn chance, expected net value and Target/Skip decision.
-- Precomputed predictions and lightweight artifacts, so slider updates do not retrain the model.
+### Phase 8 Streamlit dashboard
 
-Recommended hosting: Streamlit Community Cloud. Configure the public repository's `app/streamlit_app.py` as the entry point and verify access without authentication. Do not publish secrets.
+From the project root, with `vnv` active and the pinned dependencies installed, run `streamlit run app/streamlit_app.py`. Open [the local dashboard](http://127.0.0.1:8501). Only `artifacts/demo/scores.parquet` and `artifacts/demo/outcomes.parquet` are needed as data inputs. The dashboard does not load the workbook, model or full feature tables.
+
+The final test is selected initially. Switch to either validation window to compare campaigns. Adjust budget, offer cost, gross margin or save rate and use **Reset defaults** to restore the brief's inputs. Search by `IQ-` customer code and switch policies to see the actual decision, rank or reason for exclusion. The recommendation compares the three simulated results with skipping the campaign.
+
+The offline export uses stable demo codes within this dataset, ordered by original ID to preserve tie-breaking. The raw IDs and lookup mapping are excluded. These files are pseudonymized and still contain customer-level values. They derive from [Online Retail II](https://doi.org/10.24432/C5CG6D) by Daqing Chen, UCI, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+To refresh the demo after rebuilding the offline inputs through Phase 6 and verify it against Phase 7, run these commands with `vnv` active.
+
+```powershell
+Set-Location src
+python export_demo.py
+Set-Location ../tests
+python test_dashboard.py
+Set-Location ..
+```
+
+For Streamlit Community Cloud, use `app/streamlit_app.py` on the branch containing `.streamlit/config.toml`, `app/style.css`, the `src` package and both `artifacts/demo` files. Select Python 3.11 for the reference pins and use the root `requirements.txt`. Verify unauthenticated access in a private browser window. The default final-test Policy C card should show 333 customers, $4,995 spent and $13,007.46 simulated profit.
 
 ## 11. Optional stretch scope
 

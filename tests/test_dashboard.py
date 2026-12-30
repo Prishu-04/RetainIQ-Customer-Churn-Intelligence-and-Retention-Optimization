@@ -1,0 +1,133 @@
+"""Streamlit interactions using the actual small deployment files."""
+
+import sys
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+if __package__ is None:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from src import config
+from src.retention_policy import Campaign, evaluate_targets, money, select_targets
+
+
+def start():
+    from streamlit.testing.v1 import AppTest
+
+    return AppTest.from_file(str(config.PROJECT_ROOT / "app/streamlit_app.py"), default_timeout=20).run()
+
+
+def html(app, token):
+    assert not app.exception and not app.error and not app.warning
+    return next(h.proto.body for h in app.get("html") if f'class="{token}"' in h.proto.body)
+
+
+def check_results(app, expected):
+    cards = html(app, "policies").split('<article class="policy"')[1:]
+    chart = html(app, "barrow")
+    assert len(cards) == len(expected) == 3
+    for card, row in zip(cards, expected.itertuples()):
+        net = money(row.simulated_net_profit_usd)
+        assert net in card and net in chart
+        assert f'Targeted <b>{row.targeted:,}</b>' in card
+        assert f'Spent <b>{money(row.expenditure_usd)}</b>' in card
+        assert money(row.unused_budget_usd) in card
+        assert (f'{row.roi_pct:+,.2f}% ROI' if row.roi_pct is not None else 'N/A ROI') in card
+    best = expected.simulated_net_profit_usd.max()
+    advice = html(app, "advice")
+    if best > 0:
+        assert money(best) in advice and f'Choose Policy {expected.loc[expected.simulated_net_profit_usd.idxmax(), "policy"]}' in advice
+    else:
+        assert "Skip the campaign" in advice
+
+
+def cohort(day, campaign):
+    x, y = [pd.read_parquet(config.DEMO_DIR / f"{n}.parquet") for n in ("scores", "outcomes")]
+    plan = select_targets(x[x.cutoff_date.eq(day)], campaign)
+    return plan, evaluate_targets(plan, y[y.cutoff_date.eq(day)], campaign)
+
+
+def test_all_windows_and_offline_totals():
+    app = start()
+    assert [v.value for v in app.slider] == [5000, 15, 30, 25]
+    assert app.selectbox[2].value == "C"
+    report = pd.read_csv(config.POLICY_RESULTS_PATH)
+    for index, date in enumerate(reversed(config.CUTOFF_DATES[1:])):
+        app.selectbox[0].select_index(index).run()
+        assert str(date) in app.selectbox[0].value
+        plan, results = cohort(pd.Timestamp(date), Campaign())
+        assert app.selectbox[1].options == sorted(plan.customer_id.tolist())
+        check_results(app, results)
+        saved = report[report.cutoff_date.eq(str(date))].set_index("policy")
+        for row in results.itertuples():
+            for key in ("targeted", "expenditure_usd", "unused_budget_usd", "simulated_net_profit_usd", "roi_pct"):
+                assert float(getattr(row, key)) == pytest.approx(saved.loc[row.policy, key], abs=.005)
+
+
+def test_sliders_reset_and_zero_states():
+    app = start()
+    for key, value in [("budget", 2500), ("cost", 23), ("margin", 45), ("save", 40), ("margin", 0), ("budget", 0)]:
+        app.slider(key=key).set_value(value).run()
+        budget, cost, margin, save = [s.value for s in app.slider]
+        campaign = Campaign(budget, cost, margin/100, save/100)
+        check_results(app, cohort(pd.Timestamp(config.CUTOFF_DATES[-1]), campaign)[1])
+        assert "Custom scenario" in html(app, "advice")
+        if not budget or not margin:
+            assert app.info and "N/A" in app.info[0].value
+    app.button[0].click().run()
+    assert [v.value for v in app.slider] == [5000, 15, 30, 25]
+    assert "Default scenario" in html(app, "advice")
+    assert not app.info
+
+
+def test_lookup_rank_budget_and_policy():
+    app = start()
+    day = pd.Timestamp(config.CUTOFF_DATES[-1])
+    plan, _ = cohort(day, Campaign())
+    for policy in ("A", "B", "C"):
+        app.selectbox[2].set_value(policy).run()
+        for rank in (333, 334):
+            row = plan[plan[f'rank_{policy}'].eq(rank)].iloc[0]
+            app.selectbox[1].set_value(row.customer_id).run()
+            detail = html(app, "facts")
+            assert f"Rank {rank}" in detail and row.customer_id in detail
+            assert ("Target ·" if rank == 333 else "Skip ·") in detail
+            assert money(row.expected_net_usd) in detail and money(row.spend_90d_usd) in detail
+            assert f"{row.churn_probability:.1%}" in detail
+    app.slider(key="budget").set_value(5100).run()
+    assert "Target ·" in html(app, "facts") and "Rank 334" in html(app, "facts")
+    app.selectbox[1].set_value(plan[plan.expected_net_usd.le(0)].customer_id.iloc[0]).run()
+    assert "greater than" in html(app, "facts")
+
+
+@pytest.mark.parametrize("state", ["missing", "empty", "corrupt", "missing_outcomes"])
+def test_artifact_errors(monkeypatch, tmp_path, state):
+    path = tmp_path / "scores.parquet"
+    if state == "corrupt":
+        path.write_bytes(b"")
+    elif state != "missing":
+        frame = pd.read_parquet(config.DEMO_DIR / path.name)
+        (frame.iloc[:0] if state == "empty" else frame).to_parquet(path, index=False)
+    monkeypatch.setattr(config, "DEMO_DIR", tmp_path)
+    app = start()
+    assert not app.exception
+    if state == "empty":
+        assert "No eligible" in app.info[0].value
+    else:
+        assert "export_demo.py" in app.error[0].value
+
+
+def test_minimal_deployment_data():
+    scores = pd.read_parquet(config.DEMO_DIR / "scores.parquet")
+    labels = pd.read_parquet(config.DEMO_DIR / "outcomes.parquet")
+    assert len(scores) == len(labels) == 12908
+    assert scores.customer_id.nunique() == 4998
+    assert scores.customer_id.str.fullmatch(r"IQ-\d{4}").all()
+    assert "churn" not in scores and "churn" in labels
+    assert not scores.duplicated(["cutoff_date", "customer_id"]).any()
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-q", *sys.argv[1:]]))

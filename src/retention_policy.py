@@ -72,7 +72,9 @@ def select_targets(predictions, campaign):
     for policy, score in SCORES.items():
         pool = rows[rows.expected_net_usd.gt(0)] if policy == "C" else rows
         ranked = pool.sort_values([score, "customer_id"], ascending=[False, True])
-        rows[f"target_{policy}"] = rows.index.isin(ranked.index[:capacity])
+        rank = pd.Series(range(1, len(ranked) + 1), index=ranked.index, dtype="Int64")
+        rows[f"rank_{policy}"] = rank.reindex(rows.index)
+        rows[f"target_{policy}"] = rows[f"rank_{policy}"].le(capacity).fillna(False).astype(bool)
     rows.attrs["campaign"] = campaign
     return rows
 
