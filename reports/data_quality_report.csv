@@ -1,0 +1,9 @@
+stage,rows,known_signed_gbp,unknown_amount_rows,unique_customers,removed_rows,removed_signed_gbp,outside_view_rows,outside_view_signed_gbp,adjusted_gbp
+original,1067371,19287250.568,0,5942,0,0.000,0,0.000,0.000
+invalid_quantity,1067371,19287250.568,0,5942,0,0.000,0,0.000,0.000
+invalid_price,1067371,19287250.568,0,5942,0,0.000,0,0.000,0.000
+invalid_timestamp,1067371,19287250.568,0,5942,0,0.000,0,0.000,0.000
+missing_invoice,1067371,19287250.568,0,5942,0,0.000,0,0.000,0.000
+cross_sheet_copy,1044848,18909762.118,0,5942,22523,377488.450,0,0.000,0.000
+final_ledger,1044848,18909762.118,0,5942,0,0.000,0,0.000,0.000
+known_id_view,809561,16343669.038,0,5942,0,0.000,235287,2566093.080,0.000

@@ -1,0 +1,4 @@
+event_type,rows,known_signed_gbp,unknown_amount_rows,unique_customers
+cancellation_flag,22558,-1465303.660,0,2572
+other,7125,672355.151,0,913
+purchase,1015165,19702710.627,0,5852

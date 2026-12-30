@@ -1,0 +1,3 @@
+metric,customers,p50_higher,p99_higher,maximum,tail_customers,tail_gross_gbp,total_gross_gbp,tail_share_pct
+units,5852,487,16848,367072,59,5264666.743,17124940.997,30.743
+gross_gbp,5852,860.410,28882.440,580987.040,59,5481429.973,17124940.997,32.008

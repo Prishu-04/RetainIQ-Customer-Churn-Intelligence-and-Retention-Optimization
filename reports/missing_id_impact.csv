@@ -1,0 +1,4 @@
+stage,rows,known_signed_gbp,unknown_amount_rows,unique_customers
+raw,243007,2638958.180,0,0
+excluded,7720,72865.100,0,0
+retained,235287,2566093.080,0,0
