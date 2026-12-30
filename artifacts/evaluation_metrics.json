@@ -112,7 +112,10 @@
   ],
   "inputs_sha256": {
     "artifacts/test_predictions.parquet": "bbfc0173257c62c0d8a000cfbc236323e9c788f334a2f90d3a891c9b7a1bef69",
+    "reports/fold_calendar.csv": "9ce9d408abd17dbb3a74476ce2d7d09a295cbe0e2499fd282e4c71cbb4eb5992",
+    "data/processed/backtest/features.parquet": "dd8e0389df324841e5e22c83a5b33f3e484e870b417c6b31be4355539c474521",
     "data/processed/backtest/labels.parquet": "9d3aae0202a9d5a3153ac31133ff1349ef9b0dfddadc6738ac284849418225de",
+    "data/processed/backtest/final_test/features.parquet": "30501eff4009e442b474444da3bf1d14e7581427908ea0747acbf4b098b2f95a",
     "data/processed/backtest/final_test/labels.parquet": "9025c43cd120ae5d5fc6c88180f717e9bea045f1ea7112a003de74367a9eb152"
   }
 }

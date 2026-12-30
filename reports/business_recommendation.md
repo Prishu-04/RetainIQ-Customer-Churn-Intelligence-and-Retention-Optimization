@@ -1,0 +1,1 @@
+Choose Policy C (expected value) under the default $5,000.00 budget. On the 2011-09-01 final test it generated $13,007.46 in simulated net profit, $18,002.46 above Policy A. The biggest risk is that the assumed 25% save rate overstates the true effect of an offer, as the simulation provides no experimental evidence of causal uplift.
