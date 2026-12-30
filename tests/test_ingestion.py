@@ -61,3 +61,23 @@ def test_profile_matches_source(transactions):
     report = json.loads(PROFILE_PATH.read_text(encoding="utf-8"))
     assert report["sha256"] == sha256(WORKBOOK_PATH)
     assert report["combined"] == summarize(transactions)
+
+
+def test_raw_profile_counts():
+    report = json.loads(PROFILE_PATH.read_text(encoding="utf-8"))
+    summary = report["combined"]
+    assert summary["unique_customers"] == 5942
+    assert summary["unique_invoices"] == 53628
+    assert summary["unique_countries"] == 43
+    assert summary["first_timestamp"] == "2009-12-01T07:45:00"
+    assert summary["last_timestamp"] == "2011-12-09T12:50:00"
+    assert summary["duplicate_rows_after_first"] == 34335
+    assert report["additional_duplicates_across_sheets"] == 22202
+    assert summary["c_prefixed_rows"] == 19494
+    assert summary["negative_quantity_rows"] == 22950
+    assert summary["cancellation_flag_rows"] == 22951
+    assert summary["negative_price_rows"] == 5
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-q", "-W", "error", *sys.argv[1:]]))

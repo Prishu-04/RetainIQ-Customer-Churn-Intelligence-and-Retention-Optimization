@@ -68,3 +68,9 @@ def test_pinned_dependencies_import():
         "pyarrow", "pytest", "scikit-learn", "scipy", "seaborn", "streamlit",
     }
     assert not required - active, f"Missing pins for {sorted(required - active)}"
+
+
+if __name__ == "__main__":
+    import pytest
+
+    raise SystemExit(pytest.main([__file__, "-q", "-W", "error", *sys.argv[1:]]))
