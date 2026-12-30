@@ -1,0 +1,70 @@
+{
+  "workbook_sha256": "bcbe73b35f5b7babf197fb0cb983a11f5d9ff929078d4aa53d171b1f2df2e980",
+  "inputs_sha256": {
+    "data/processed/backtest/features.parquet": "dd8e0389df324841e5e22c83a5b33f3e484e870b417c6b31be4355539c474521",
+    "data/processed/backtest/labels.parquet": "9d3aae0202a9d5a3153ac31133ff1349ef9b0dfddadc6738ac284849418225de",
+    "data/processed/backtest/final_test/features.parquet": "30501eff4009e442b474444da3bf1d14e7581427908ea0747acbf4b098b2f95a",
+    "reports/feature_definitions.md": "c9541448def24b91af3c7b5d238af678b57a7a2429cd48359c8269815e187b93"
+  },
+  "folds": [
+    {
+      "cutoff": "2011-03-01",
+      "role": "validation",
+      "training_rows": 4239,
+      "training_cutoffs": [
+        "2010-12-01"
+      ],
+      "last_label_end": "2011-03-01",
+      "scored": 4260,
+      "iterations": 35
+    },
+    {
+      "cutoff": "2011-06-01",
+      "role": "validation",
+      "training_rows": 8499,
+      "training_cutoffs": [
+        "2010-12-01",
+        "2011-03-01"
+      ],
+      "last_label_end": "2011-05-30",
+      "scored": 4324,
+      "iterations": 48
+    },
+    {
+      "cutoff": "2011-09-01",
+      "role": "final_test",
+      "training_rows": 12823,
+      "training_cutoffs": [
+        "2010-12-01",
+        "2011-03-01",
+        "2011-06-01"
+      ],
+      "last_label_end": "2011-08-30",
+      "scored": 4324,
+      "iterations": 46
+    }
+  ],
+  "predictors": [
+    "recency_days",
+    "frequency",
+    "monetary_gbp",
+    "spend_90d_gbp",
+    "avg_order_value_gbp",
+    "tenure_days",
+    "avg_purchase_interval_days",
+    "unique_products",
+    "cancellation_rate",
+    "country",
+    "is_repeat",
+    "is_wholesale"
+  ],
+  "currency": "GBP",
+  "baseline": "recency_days descending, increasing isotonic mapping with clipped endpoints",
+  "model": "L2 logistic regression, C=1, lbfgs, no class weighting",
+  "seed": 42,
+  "python": "3.14.0",
+  "sklearn": "1.9.1",
+  "numpy": "2.5.3",
+  "pandas": "3.0.6",
+  "joblib": "1.6.0"
+}
