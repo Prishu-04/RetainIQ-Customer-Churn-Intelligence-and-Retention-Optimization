@@ -167,12 +167,12 @@ Phase 0 initializes the directories and packages, configuration and environment 
 
 ```powershell
 conda activate ./vnv
-python -m pip install -r requirements.txt
-python -m pip check
-python -m pytest -q
+python -s -m pip install --no-user -r requirements.txt
+python -s -m pip check
+python -s -m pytest -q
 ```
 
-On Windows, `.\vnv\python.exe` also works directly without activation. The requirements file selects pins by Python version and preserves the Python 3.11 reference pins. See [data setup](data/README.md) for the workbook location. Review `src/config.py` for paths, seed, provisional dates and campaign defaults.
+On Windows, `.\vnv\python.exe` also works directly without activation. Use `-s` to exclude packages from the user profile. The requirements file selects pins by Python version and preserves the Python 3.11 reference pins. See [data setup](data/README.md) for the workbook location. Review `src/config.py` for paths, seed, provisional dates and campaign defaults.
 
 Use `snake_case` for Python modules, functions, variables, columns and generated filenames, `PascalCase` for classes and `UPPER_SNAKE_CASE` for constants. Name tests `test_*.py`, directories `*_DIR` in configuration and file paths `*_PATH`. Use ISO dates, explicit currency suffixes for monetary settings and fractions for rates.
 
