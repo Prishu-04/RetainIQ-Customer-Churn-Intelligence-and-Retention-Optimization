@@ -13,7 +13,7 @@ if __package__ is None:
 
 from src import config
 from src.data_loader import COLUMNS, load_transactions
-from src.data_validation import gbp, reconciliation, totals, validate
+from src.data_validation import REASONS, gbp, reconciliation, totals, validate
 from src.profile_data import sha256
 
 
@@ -86,13 +86,13 @@ def clean(raw):
         "cross_sheet_copy": duplicate,
     }
     reason = pd.Series(pd.NA, index=data.index, dtype="string")
-    for name, mask in rules.items():
-        reason.loc[mask & reason.isna()] = name
+    for name in REASONS:
+        reason.loc[rules[name] & reason.isna()] = name
     excluded = data[reason.notna()].copy()
     excluded["reason"] = reason.loc[excluded.index]
     events = data[reason.isna()].copy()
     classify(events)
-    report = reconciliation(data, events, excluded, rules)
+    report = reconciliation(events, excluded)
     return events, excluded, report
 
 
