@@ -1,8 +1,6 @@
 """Shared project defaults. Importing this module does not read or write data."""
-
 from datetime import date, timedelta
 from pathlib import Path
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = PROJECT_ROOT / "data"
 RAW_DIR = DATA_DIR / "raw"
@@ -13,11 +11,14 @@ PREDICTIONS_PATH = ARTIFACTS_DIR / "test_predictions.parquet"
 METRICS_PATH = ARTIFACTS_DIR / "evaluation_metrics.json"
 MODEL_PATH = ARTIFACTS_DIR / "churn_model.joblib"
 REPORTS_DIR = PROJECT_ROOT / "reports"
+PROFILE_PATH = REPORTS_DIR / "initial_profile.json"
 FIGURES_DIR = REPORTS_DIR / "figures"
 
 RANDOM_SEED = 42
 PREDICTION_HORIZON = timedelta(days=90)
+
 # Provisional schedule from architecture.md. Verify coverage before use.
+
 # History ends strictly before each cutoff. Label intervals are [cutoff, end).
 CUTOFF_DATES = (
     date(2010, 12, 1),
