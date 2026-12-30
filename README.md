@@ -1,0 +1,218 @@
+# RetainIQ
+### Customer Churn Intelligence & Budget-Constrained Retention Optimization
+
+**AntBox Data Scientist Intern — KIIT 2028 Batch | Take-home assessment**
+
+> Implementation blueprint. This repository is intended to be built independently by the candidate. No measured results, deployment URL, or completed functionality are claimed in this document.
+
+## 1. Project description
+
+An online retail business wants to protect revenue from customers likely to stop purchasing. Its retention budget is limited, and many likely churners may be low-value, one-time buyers. Missing a high-value repeat customer can be much more costly. RetainIQ will turn a messy transactional dataset into point-in-time customer profiles, estimate 90-day churn risk, and compare retention policies under a fixed budget to select customers by potential financial value.
+
+The objective is not merely high classification accuracy: it is a reproducible, statistically defensible decision pipeline that connects customer risk, spending, campaign costs and expected profitability. A simple heuristic that beats the ML model is a valid finding and must be reported honestly.
+
+## 2. Official assessment summary
+
+| Item | Requirement |
+|---|---|
+| Role | Data Scientist Intern |
+| Assessment | AntBox take-home assignment |
+| Deadline stated in email | Thursday, 31 December 2026, 12:00 PM IST |
+| Dataset | UCI Online Retail II |
+| Submission | One public GitHub repository and one public live application |
+| Submission form | https://forms.gle/ioXwBD5NCQT36EE78 — sign in with KIIT email |
+| Access | Both links must work without login; verify in an incognito window |
+| Rules | Python scripts/packages in `src/`, UI in `app/`, pinned dependencies; no notebook-only submissions |
+| AI assistance | Permitted, but the candidate owns and must defend every statistical decision |
+| Selection | Candidates clearing the assignment proceed to interview; no numerical passing score specified |
+
+The source is the three-page **AntBox_Data_Scientist_Assignment.pdf** and accompanying email dated 30 December 2026. Complete the mandatory items first; the stretch tasks are additional credit.
+
+## 3. Assessment scope and marking
+
+| Part | Marks | Deliverables |
+|---|---:|---|
+| A — Cleaning and reconciliation | 20 | Handle five data traps; reconcile row counts and revenue; reproducible customer table |
+| B — Leakage-free backtesting | 20 | At least two chronological cutoffs, non-overlapping 90-day horizons, historical training, temporal leakage proof and unit test, active-customer definition |
+| C — Churn model vs baseline | 15 | Recency/RFM baseline, regularized logistic regression or gradient-boosted trees; out-of-time PR-AUC, ROC-AUC, Brier score and reliability chart |
+| D — Budget targeting | 15 | Three targeting policies, test-window net profit comparison, three-sentence business recommendation |
+| Stretch | 30 | Up to three optional items at up to 10 marks each |
+| **Total** | **100** | **70 core + 30 stretch** |
+
+The live app is a mandatory deliverable. The PDF does not allocate it a separate mark category.
+
+## 4. Dataset
+
+- Source: [UCI Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii).
+- Approximately one million online retail transaction lines, December 2009–December 2011.
+- Expected fields: Invoice, StockCode, Description, Quantity, InvoiceDate, Price, Customer ID, Country.
+- Check the actual workbook schema, sheet names, date coverage and license before ingestion; combine all relevant sheets without silently dropping rows.
+- Raw transactions do not directly contain churn labels. Construct the label for each eligible customer and cutoff from a complete subsequent 90-day observation window.
+- Keep the original data immutable; document how to obtain it. Do not commit unnecessarily large raw files or personal/customer-level identifiers beyond what is necessary for the public demo.
+
+### Mandatory data traps
+
+1. Missing customer IDs.
+2. Cancelled invoices (C-prefixed invoices or negative quantities; cancellations can occur weeks later).
+3. Extreme wholesale customers.
+4. Multiple countries.
+5. Strong Q4 purchasing seasonality.
+
+## 5. End-to-end workflow
+
+1. Ingest and profile the transaction workbook.
+2. Clean and validate transactions with a row-count and signed-revenue ledger.
+3. Define eligible/active customers and construct a single row per customer per cutoff from historical information only.
+4. Construct future 90-day churn labels; train and evaluate on non-overlapping chronological folds.
+5. Compare a recency/RFM heuristic against one probabilistic ML model.
+6. Calculate out-of-time discrimination, probability accuracy and reliability.
+7. Compare heuristic, churn-only and expected-value targeting under identical campaign constraints.
+8. Precompute evaluation artifacts; expose a fast interactive dashboard and business recommendation.
+9. Validate leakage, budget constraints, reconciliation and reproducibility; publish the repository and app.
+
+## 6. Business assumptions
+
+Default campaign assumptions from the brief:
+
+| Parameter | Default |
+|---|---:|
+| Offer cost per customer | USD 15 |
+| Gross margin | 30% |
+| Save rate | 25% |
+| Expected customer spend | Last 90 days |
+| Example budget | Top 10% of customers or USD 5,000 per quarter |
+
+Expected net value = churn probability × save rate × gross margin × expected spend − offer cost.
+
+- Policy A: rank by days since last purchase, descending.
+- Policy B: rank by predicted churn probability, descending.
+- Policy C: rank by expected net value, descending; target only positive-value customers up to budget.
+- Report simulated net profit and ROI using held-out labels and documented business assumptions. Do not describe this simulation as observed causal uplift.
+- Use consistent currency units: the dataset uses GBP and the brief uses USD. Document a conversion or explicitly stated alternative assumption. Preserve source-currency reconciliation separately.
+
+## 7. Recommended technology stack
+
+| Layer | Proposed tools |
+|---|---|
+| Language | Python 3.11 |
+| Ingestion | pandas, openpyxl |
+| Data processing | pandas, NumPy |
+| Machine learning | scikit-learn (regularized logistic regression as first choice) |
+| Metrics and statistics | scikit-learn, SciPy |
+| Visualization | Matplotlib, Seaborn or Plotly |
+| Artifact storage | CSV, JSON, Parquet (PyArrow), optional joblib |
+| Interface | Streamlit |
+| Testing | pytest |
+| Version control | Git, GitHub |
+| Deployment | Streamlit Community Cloud (alternatives: Hugging Face Spaces or Render) |
+| Optional | SHAP, additional calibration or statistical analysis tooling |
+
+This stack is a recommendation, not a requirement to use every library. A database, REST API, separate React frontend, deep learning and LLMs are unnecessary for the proposed implementation. Pin actual tested dependency versions.
+
+## 8. Proposed repository structure
+
+```text
+RetainIQ/
+├── README.md
+├── architecture.md
+├── design_system.md
+├── specification.md
+├── requirements.txt
+├── .gitignore
+├── data/
+│   ├── README.md
+│   ├── raw/                         # Ignored; immutable source
+│   └── processed/                   # Reproducible intermediate files
+├── src/
+│   ├── __init__.py
+│   ├── config.py
+│   ├── data_loader.py
+│   ├── data_cleaning.py
+│   ├── data_validation.py
+│   ├── feature_engineering.py
+│   ├── churn_labelling.py
+│   ├── backtesting.py
+│   ├── baseline.py
+│   ├── train.py
+│   ├── evaluate.py
+│   ├── retention_policy.py
+│   └── pipeline.py
+├── notebooks/
+│   └── exploratory_analysis.ipynb   # Optional exploration, not pipeline
+├── app/
+│   └── streamlit_app.py
+├── tests/
+│   ├── test_cleaning.py
+│   ├── test_reconciliation.py
+│   ├── test_leakage.py
+│   ├── test_backtesting.py
+│   └── test_retention_policy.py
+├── artifacts/
+│   ├── test_predictions.parquet
+│   ├── evaluation_metrics.json
+│   └── churn_model.joblib           # Optional for offline reproducibility
+└── reports/
+    ├── data_quality_report.csv
+    ├── backtest_results.csv
+    ├── policy_comparison.csv
+    ├── business_recommendation.md
+    └── figures/
+```
+
+See [architecture.md](architecture.md) for module responsibilities and data flow, [specification.md](specification.md) for acceptance criteria, and [design_system.md](design_system.md) for dashboard requirements.
+
+## 9. Intended local execution
+
+After implementing the modules, document and test the exact commands. The following is a proposed interface, not a claim that the commands already work:
+
+```bash
+python -m venv .venv
+# Activate the environment using the command appropriate to your OS.
+python -m pip install -r requirements.txt
+python -m src.pipeline
+python -m pytest
+python -m streamlit run app/streamlit_app.py
+```
+
+Configure dataset location, cutoff dates, eligibility rules, seed and campaign defaults in one place. Provide reproducible dataset acquisition instructions and run from a clean clone.
+
+## 10. Live application
+
+A single responsive screen is sufficient. It must have:
+- Budget, offer cost, gross margin and save-rate sliders.
+- Live comparisons of net profit and ROI for all three policies on the test window.
+- Lookup for any test customer, showing predicted churn chance, expected net value and Target/Skip decision.
+- Precomputed predictions and lightweight artifacts, so slider updates do not retrain the model.
+
+Recommended hosting: Streamlit Community Cloud. Configure the public repository's `app/streamlit_app.py` as the entry point and verify access without authentication. Do not publish secrets.
+
+## 11. Optional stretch scope
+
+All six options are eligible for up to 10 marks each (maximum 30 total):
+- Calibration with Platt scaling or isotonic regression on an out-of-time fold, including ECE before/after.
+- Retained-customer spend model with wholesale-skew handling and prediction intervals.
+- Bootstrap 95% profit confidence intervals for each policy plus save-rate × margin break-even heatmap.
+- PSI and KS drift checks across time windows, especially Q4 vs other periods.
+- Slice audit: wholesale vs retail, single vs repeat, UK vs international.
+- Global and individual-customer SHAP explanations.
+
+Suggested first choices: slice audit, calibration and bootstrap/heatmap, only after the full core works.
+
+## 12. Results and submission checklist
+
+- [ ] Row-count and revenue reconciliation; all five traps documented.
+- [ ] Customer-level dataset rebuilt reproducibly.
+- [ ] Chronological non-overlapping 90-day windows and unit-tested leakage prevention.
+- [ ] Active-customer rule, churn label and model selection justified.
+- [ ] Baseline and model results across **every** test window, including required metrics and reliability chart.
+- [ ] All three policies evaluated under the same budget and assumptions.
+- [ ] Three-sentence recommendation: policy, financial value, biggest risk.
+- [ ] Public app, required sliders, policy comparison and customer lookup.
+- [ ] Pinned dependencies, executable scripts, README and clean-clone validation.
+- [ ] Report limitations and incomplete work honestly.
+- [ ] Verify both public links in incognito and submit before the official deadline.
+
+**Repository URL:** to be added after creation.  
+**Live application URL:** to be added after deployment.  
+**Results:** to be added after experiments; no fabricated numbers.
+
