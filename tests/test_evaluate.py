@@ -34,7 +34,7 @@ def test_policy_inputs_match_phase_four(inputs):
     pd.testing.assert_frame_equal(reordered[labels.columns], labels)
 
 
-@pytest.mark.parametrize("issue", ["missing", "duplicate", "endpoint", "probability", "leak", "window"])
+@pytest.mark.parametrize("issue", ["missing", "duplicate", "endpoint", "probability", "leak", "window", "role"])
 def test_bad_pairs_rejected(inputs, issue):
     x, y, calendar = (part.copy() for part in inputs)
     if issue == "missing":
@@ -49,8 +49,19 @@ def test_bad_pairs_rejected(inputs, issue):
         x["churn"] = y.churn
     elif issue == "window":
         x = x[x.cutoff_date < x.cutoff_date.max()]
+    elif issue == "role":
+        calendar.loc[calendar.index[-1], "role"] = "validation"
     with pytest.raises(ValueError):
         evaluate.align(x, y, calendar)
+
+
+def test_history_is_keyed_to_customer(inputs):
+    scores, _, _ = inputs
+    features = scores[evaluate.KEY + evaluate.HISTORY].copy()
+    evaluate.check_history(scores, features.iloc[::-1])
+    features["recency_days"] = features.groupby("cutoff_date").recency_days.transform(lambda s: s.iloc[::-1].to_numpy())
+    with pytest.raises(ValueError, match="history"):
+        evaluate.check_history(scores, features)
 
 
 def independent_auc(y, score):
@@ -78,6 +89,7 @@ def test_metrics_and_bins(inputs, cutoff):
         row = stats.iloc[0]
         assert (row.customers, row.churned) == (len(x), y.sum())
         assert row.prevalence == pytest.approx(y.mean())
+        assert row.mean_probability == pytest.approx(x[prob].mean())
         assert (row.pr_auc, row.roc_auc) == pytest.approx(independent_auc(y, x[rank]), abs=1e-12)
         assert (row.probability_pr_auc, row.probability_roc_auc) == pytest.approx(independent_auc(y, x[prob]), abs=1e-12)
         assert row.brier == pytest.approx(sum((float(p)-int(t))**2 for p,t in zip(x[prob], y)) / len(y))
@@ -105,6 +117,7 @@ def test_single_observed_class(inputs):
 def test_artifact_consistency():
     report = json.loads(config.METRICS_PATH.read_text())
     assert "Average precision" in report["pr_auc_convention"]
+    assert len(report["inputs_sha256"]) == 6
     for path, digest in report["inputs_sha256"].items():
         assert hashlib.sha256((config.PROJECT_ROOT / path).read_bytes()).hexdigest() == digest
     results = pd.read_csv(config.BACKTEST_RESULTS_PATH, keep_default_na=False)
