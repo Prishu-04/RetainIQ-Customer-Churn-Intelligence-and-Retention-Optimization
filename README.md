@@ -3,7 +3,7 @@
 
 **AntBox Data Scientist Intern — KIIT 2028 Batch | Take-home assessment**
 
-> The project includes ingestion, reconciliation, exploratory analysis, customer snapshots, 90-day labels, expanding temporal folds and out-of-time model evaluation. Policy evaluation and deployment are pending.
+> The project includes ingestion, reconciliation, exploratory analysis, customer snapshots, 90-day labels, expanding temporal folds, out-of-time model evaluation and budget-constrained retention simulation. Deployment is pending.
 
 ## 1. Project description
 
@@ -269,6 +269,20 @@ Set-Location ..
 
 See the [window-wise comparison and figures](reports/model_evaluation.md), [metrics CSV](reports/backtest_results.csv), [reliability bins](reports/reliability_bins.csv) and [JSON results](artifacts/evaluation_metrics.json). Evaluation reads the final test outcomes for reporting. It leaves the fitted models and label-free policy inputs unchanged.
 
+### Phase 7 budget-constrained retention
+
+Run from the project root with `vnv` active and the Phase 4 labels and Phase 5 predictions available.
+
+```powershell
+Set-Location src
+python retention_policy.py
+Set-Location ../tests
+python test_retention_policy.py
+Set-Location ..
+```
+
+The [policy comparison](reports/policy_comparison.md) explains the simulated profits, signed spending and fixed planning rate of US$1.50 per £1. See the [results CSV](reports/policy_comparison.csv) and [three-sentence recommendation](reports/business_recommendation.md). Outcomes enter the simulation only after targeting is complete.
+
 The following commands are planned for later phases with the environment activated.
 
 ```bash
@@ -307,8 +321,8 @@ Suggested first choices: slice audit, calibration and bootstrap/heatmap, only af
 - [ ] Chronological non-overlapping 90-day windows and unit-tested leakage prevention.
 - [ ] Active-customer rule, churn label and model selection justified.
 - [x] Baseline and model results across **every** test window, including required metrics and reliability chart.
-- [ ] All three policies evaluated under the same budget and assumptions.
-- [ ] Three-sentence recommendation: policy, financial value, biggest risk.
+- [x] All three policies evaluated under the same budget and assumptions.
+- [x] Three-sentence recommendation: policy, financial value, biggest risk.
 - [ ] Public app, required sliders, policy comparison and customer lookup.
 - [ ] Pinned dependencies, executable scripts, README and clean-clone validation.
 - [ ] Report limitations and incomplete work honestly.
