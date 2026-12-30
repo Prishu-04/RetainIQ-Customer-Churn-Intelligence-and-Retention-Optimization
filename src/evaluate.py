@@ -15,6 +15,7 @@ if __package__ is None:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src import config
+from src.backtesting import schedule
 from src.feature_engineering import KEY
 
 
@@ -23,16 +24,18 @@ METHODS = {
     "Logistic": ("churn_probability", "churn_probability", "#2563EB", "-", "o"),
 }
 CONVENTION = "Average precision, sum of precision weighted by recall increments at distinct scores. Churn = 1."
+HISTORY = ["recency_days", "spend_90d_gbp", "is_repeat", "is_wholesale"]
 
 
 def align(predictions, labels, calendar):
     """Require complete one-to-one matching, including both ends of each horizon."""
-    dates = pd.DatetimeIndex(config.CUTOFF_DATES[1:])
+    dates = schedule(config.CUTOFF_DATES)[1:]
     if (list(calendar.index) != list(dates) or set(predictions.cutoff_date) != set(dates)
             or set(labels.cutoff_date) != set(dates)):
         raise ValueError("Missing or unexpected evaluation window")
-    required = {*KEY, "label_end", "recency_days", "spend_90d_gbp", "is_repeat", "is_wholesale",
-                "baseline_probability", "churn_probability"}
+    if calendar.role.tolist() != ["validation"] * (len(dates) - 1) + ["final_test"]:
+        raise ValueError("Incorrect evaluation roles")
+    required = {*KEY, "label_end", *HISTORY, "baseline_probability", "churn_probability"}
     if set(predictions) != required or set(labels) != {*KEY, "label_end", "churn"}:
         raise ValueError("Unexpected prediction or outcome columns")
     if predictions.isna().any().any() or labels.isna().any().any() or not labels.churn.isin([0, 1]).all():
@@ -53,8 +56,19 @@ def align(predictions, labels, calendar):
     return rows
 
 
+def check_history(predictions, features):
+    """A valid customer key alone cannot detect a shuffled baseline score."""
+    expected = features.set_index(KEY)[HISTORY].sort_index()
+    actual = predictions.set_index(KEY)[HISTORY].sort_index()
+    if not expected.index.is_unique or not actual.equals(expected):
+        raise ValueError("Prediction history differs from Phase 4 features")
+
+
 def load_cohorts():
-    calendar = pd.read_csv(config.FOLD_CALENDAR_PATH, parse_dates=["cutoff_date", "label_end"]).set_index("cutoff_date").iloc[1:]
+    calendar = pd.read_csv(config.FOLD_CALENDAR_PATH, parse_dates=["cutoff_date", "label_end"]).set_index("cutoff_date")
+    if calendar.empty or calendar.index[0] != pd.Timestamp(config.CUTOFF_DATES[0]) or calendar.role.iloc[0] != "initial_train":
+        raise ValueError("Incorrect initial training window")
+    calendar = calendar.iloc[1:]
     predictions = pd.read_parquet(config.PREDICTIONS_PATH)
     parts = []
     for folder, days in [(config.BACKTEST_DIR, config.CUTOFF_DATES[1:-1]),
@@ -65,6 +79,8 @@ def load_cohorts():
             labels = labels[labels.cutoff_date.ne(pd.Timestamp(config.CUTOFF_DATES[0]))]
         if set(labels.cutoff_date) != set(expected):
             raise ValueError("Incorrect label partition")
+        features = pd.read_parquet(folder / "features.parquet", columns=KEY + HISTORY)
+        check_history(predictions[predictions.cutoff_date.isin(expected)], features[features.cutoff_date.isin(expected)])
         parts.append(labels)
     return align(predictions, pd.concat(parts, ignore_index=True), calendar), calendar
 
@@ -165,7 +181,9 @@ def run():
     plot(rows, results, bins)
     results.to_csv(config.BACKTEST_RESULTS_PATH, index=False, na_rep="N/A")
     bins.to_csv(config.RELIABILITY_PATH, index=False)
-    inputs = [config.PREDICTIONS_PATH, config.BACKTEST_DIR / "labels.parquet", config.FINAL_TEST_DIR / "labels.parquet"]
+    inputs = [config.PREDICTIONS_PATH, config.FOLD_CALENDAR_PATH]
+    for folder in (config.BACKTEST_DIR, config.FINAL_TEST_DIR):
+        inputs.extend([folder / "features.parquet", folder / "labels.parquet"])
     report = dict(pr_auc_convention=CONVENTION, results=records,
                   inputs_sha256={path.relative_to(config.PROJECT_ROOT).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
                                  for path in inputs})
