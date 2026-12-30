@@ -5,6 +5,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 if __package__ is None:
@@ -17,6 +18,8 @@ KEY = ["cutoff_date", "customer_id"]
 
 
 def check_snapshot(frame):
+    if frame.empty:
+        raise ValueError("Empty customer snapshot")
     if frame[KEY].isna().any().any() or frame.duplicated(KEY).any():
         raise ValueError("Missing or duplicate customer/cutoff key")
     if frame.drop(columns="avg_purchase_interval_days").isna().any().any():
@@ -25,6 +28,15 @@ def check_snapshot(frame):
         raise ValueError("A feature used an event at or beyond the cutoff")
     if not frame.avg_purchase_interval_days.isna().eq(frame.frequency.eq(1)).all():
         raise ValueError("Only single-order buyers lack an observed interval")
+    if np.isinf(frame.select_dtypes(include="number").to_numpy(dtype=float, na_value=np.nan)).any():
+        raise ValueError("Infinite customer feature")
+    if not frame.recency_days.between(0, config.ACTIVE_LOOKBACK.days, inclusive="right").all():
+        raise ValueError("Recency outside the eligibility window")
+    if (frame.tenure_days.lt(frame.recency_days).any() or frame.avg_purchase_interval_days.lt(0).any()
+            or frame.frequency.lt(1).any() or frame.unique_products.lt(1).any()
+            or not frame.is_repeat.eq(frame.frequency.gt(1)).all()
+            or not frame.cancellation_rate.between(0, 1, inclusive="left").all()):
+        raise ValueError("Inconsistent purchase history")
 
 
 def build_snapshot(ledger, cutoff):
@@ -59,10 +71,13 @@ def build_snapshot(ledger, cutoff):
         ordered_at=("invoice_date", "min"), units=("quantity", "sum"), gross=("line_mills", "sum"))
     buyers = orders.groupby(level="customer_id")
     first, last = buyers.ordered_at.min(), buyers.ordered_at.max()
+    # The same last qualifying line determines activity, recency and country.
+    latest = (purchases.sort_values(["invoice_date", "source_sheet", "source_row"])
+              .drop_duplicates("customer_id", keep="last").set_index("customer_id"))
     features = pd.DataFrame(index=first.index)
     # Parquet coerces second-resolution dates to milliseconds on a round trip.
     features["cutoff_date"] = end.as_unit("ns")
-    features["recency_days"] = (end - last) / pd.Timedelta(days=1)
+    features["recency_days"] = (end - latest.invoice_date) / pd.Timedelta(days=1)
     features["frequency"] = buyers.size()
     features["monetary_gbp"] = grouped.line_mills.sum() / 1000
     recent = lines.loc[lines.invoice_date.ge(end - config.SPEND_LOOKBACK)]
@@ -75,8 +90,7 @@ def build_snapshot(ledger, cutoff):
     span_days = (last - first) / pd.Timedelta(days=1)
     features["avg_purchase_interval_days"] = span_days / (features.frequency - 1).replace(0, float("nan"))
     features["unique_products"] = purchases.groupby("customer_id").stock_code.nunique()
-    latest = purchases.sort_values(["invoice_date", "source_sheet", "source_row"]).drop_duplicates("customer_id", keep="last")
-    features["country"] = latest.set_index("customer_id").country
+    features["country"] = latest.country
     features["is_repeat"] = features.frequency.gt(1)
     features["is_wholesale"] = buyers.units.max().ge(threshold)
     features["max_event_time"] = grouped.invoice_date.max()

@@ -94,7 +94,7 @@ def customers(frame):
     axes[0].set_xscale("log")
     axes[0].set_title(f"Positive net spend (£, log scale)   ·   {(spend <= 0).sum()} nonpositive omitted", fontsize=11)
     axes[1].hist(frame.recency_days, bins=np.arange(0, 391, 30), color=TEAL)
-    axes[1].set_title("Days since last order", fontsize=11)
+    axes[1].set_title("Days since last purchase line", fontsize=11)
     groups = pd.cut(frame.frequency, [0, 1, 2, 5, 10, 20, 50, np.inf], labels=["1", "2", "3–5", "6–10", "11–20", "21–50", "51+"])
     counts = groups.value_counts(sort=False)
     bars = axes[2].bar(counts.index.astype(str), counts, color=BLUE)

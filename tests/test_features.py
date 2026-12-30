@@ -41,6 +41,15 @@ def test_exports_and_keys(output):
         check_snapshot(pd.concat([output, output.iloc[:1]]))
 
 
+@pytest.mark.parametrize("field,value", [("monetary_gbp", float("inf")), ("frequency", 0),
+                                          ("cancellation_rate", -1.0), ("is_repeat", False)])
+def test_reject_invalid_feature(output, field, value):
+    sample = output.loc[output.frequency.gt(1)].head(1).copy()
+    sample[field] = value
+    with pytest.raises(ValueError, match="Infinite|Inconsistent"):
+        check_snapshot(sample)
+
+
 @pytest.mark.parametrize("day", config.CUTOFF_DATES)
 def test_future_exclusion_and_membership(ledger, output, day):
     end = pd.Timestamp(day)
@@ -53,7 +62,40 @@ def test_future_exclusion_and_membership(ledger, output, day):
     pd.testing.assert_frame_equal(saved, rebuilt, check_exact=True)
     active = past[past.is_purchase & (past.invoice_date >= end - pd.Timedelta(days=365))]
     assert set(saved.customer_id) == set(active.customer_id.dropna())
+    latest = active.groupby("customer_id").invoice_date.max()
+    recency = (end - latest) / pd.Timedelta(days=1)
+    assert saved.set_index("customer_id").recency_days.eq(recency).all()
     assert (saved.frequency == 1).any()
+
+
+def test_split_invoice_at_eligibility_boundary(ledger):
+    # A real invoice's final line was recorded one minute after its first line.
+    last = pd.Timestamp("2010-09-09 14:50")
+    sales = ledger[ledger.is_purchase & ledger.has_customer_id]
+    spans = sales.groupby(["customer_id", "invoice"]).invoice_date.agg(["min", "max"])
+    candidates = spans[spans["max"].eq(last) & spans["min"].lt(last)].index.get_level_values(0)
+    end = last + pd.Timedelta(days=365)
+    snapshot = build_snapshot(ledger, end).set_index("customer_id")
+    on_edge = snapshot.loc[snapshot.index.isin(candidates) & snapshot.recency_days.eq(365)]
+    assert len(on_edge) > 0
+    later = build_snapshot(ledger, end + pd.Timedelta(seconds=1))
+    assert not later.customer_id.isin(on_edge.index).any()
+
+
+def test_threshold_reference_and_future_mutation(ledger, output):
+    end = pd.Timestamp(config.CUTOFF_DATES[-1])
+    ref = ledger[ledger.is_purchase & ledger.has_customer_id &
+                 ledger.invoice_date.lt(pd.Timestamp(config.WHOLESALE_REFERENCE_END))]
+    sizes = ref.groupby(["customer_id", "invoice"]).quantity.sum()
+    assert len(sizes) == 18192
+    assert sizes.quantile(.99, interpolation="higher") == 2276
+    # Replay real future sales and returns a second time. No snapshot field may change.
+    future = ledger[ledger.invoice_date.ge(end) & ledger.customer_id.isin(output.customer_id)]
+    assert future.is_purchase.any() and future.is_cancellation.any()
+    replayed = build_snapshot(pd.concat([ledger, future], ignore_index=True), end)
+    saved = output[output.cutoff_date.eq(end)].reset_index(drop=True)
+    pd.testing.assert_frame_equal(replayed, saved, check_exact=True)
+    assert replayed.attrs["wholesale_units"] == 2276
 
 
 def test_exact_cutoff_and_rolling_start(ledger):
@@ -110,11 +152,29 @@ def test_eda_reconciles():
     assert monthly.cancellation_rows.astype(int).sum() == 22558
     quarterly = pd.read_csv(config.EDA_DIR / "quarters.csv")
     assert quarterly.loc[~quarterly.complete, "quarter"].tolist() == ["2009Q4", "2011Q4"]
+    for row in quarterly.itertuples():
+        months = monthly[monthly.quarter == row.quarter]
+        assert months.rows.astype(int).sum() == row.rows
+        assert sum(months.signed_gbp.map(Decimal)) == Decimal(str(row.signed_gbp))
     for name in ("country", "is_wholesale", "is_repeat"):
         table = pd.read_csv(config.EDA_DIR / f"{name}.csv")
         assert table.customers.sum() == 4324
         assert table.customers.min() >= 5
         assert table.net_share.sum() == pytest.approx(1, abs=1e-5)
+
+
+def test_summary_and_eda_match_export(output):
+    summary = pd.read_csv(config.SNAPSHOT_SUMMARY_PATH, parse_dates=["cutoff_date", "max_event_time"])
+    assert summary.cutoff_date.tolist() == sorted(output.cutoff_date.unique())
+    for row in summary.itertuples():
+        cohort = output[output.cutoff_date == row.cutoff_date]
+        assert (row.eligible, row.repeat, row.wholesale, row.max_event_time) == (
+            len(cohort), cohort.is_repeat.sum(), cohort.is_wholesale.sum(), cohort.max_event_time.max())
+    latest = output[output.cutoff_date == output.cutoff_date.max()]
+    for name in ("country", "is_wholesale", "is_repeat"):
+        table = pd.read_csv(config.EDA_DIR / f"{name}.csv")
+        assert table.customers.sum() == len(latest)
+        assert table.net_gbp.sum() == pytest.approx(latest.monetary_gbp.sum(), abs=0.0001)
 
 
 if __name__ == "__main__":
