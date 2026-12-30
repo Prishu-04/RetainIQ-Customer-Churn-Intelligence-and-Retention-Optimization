@@ -94,7 +94,7 @@ Expected net value = churn probability × save rate × gross margin × expected 
 
 | Layer | Proposed tools |
 |---|---|
-| Language | Python 3.11 |
+| Language | Python 3.14 (local Conda), Python 3.11 (reference) |
 | Ingestion | pandas, openpyxl |
 | Data processing | pandas, NumPy |
 | Machine learning | scikit-learn (regularized logistic regression as first choice) |
@@ -163,16 +163,16 @@ See [architecture.md](architecture.md) for module responsibilities and data flow
 
 ## 9. Local development
 
-Phase 0 initializes the directories and packages, configuration and environment tests. The tree above includes planned files for later phases. Use Python 3.11 from the repository root. On Windows PowerShell, run the following with Python 3.11 installed.
+Phase 0 initializes the directories and packages, configuration and environment tests. The tree above includes planned files for later phases. Use the existing `vnv` Conda environment from the repository root. On a fresh clone only, create it with `conda create --prefix ./vnv python=3.14.0 pip`.
 
 ```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m pip check
-.\.venv\Scripts\python.exe -m pytest -q
+conda activate ./vnv
+python -m pip install -r requirements.txt
+python -m pip check
+python -m pytest -q
 ```
 
-If the Windows launcher lacks Python 3.11, use `uv venv --python 3.11 --managed-python --seed .venv` with uv installed in place of the first command. On macOS or Linux, create the environment with `python3.11 -m venv .venv` and use `.venv/bin/python` for the remaining commands. See [data setup](data/README.md) for the workbook location. Review `src/config.py` for paths, seed, provisional dates and campaign defaults.
+On Windows, `.\vnv\python.exe` also works directly without activation. The requirements file selects pins by Python version and preserves the Python 3.11 reference pins. See [data setup](data/README.md) for the workbook location. Review `src/config.py` for paths, seed, provisional dates and campaign defaults.
 
 Use `snake_case` for Python modules, functions, variables, columns and generated filenames, `PascalCase` for classes and `UPPER_SNAKE_CASE` for constants. Name tests `test_*.py`, directories `*_DIR` in configuration and file paths `*_PATH`. Use ISO dates, explicit currency suffixes for monetary settings and fractions for rates.
 
