@@ -49,12 +49,10 @@ def classify(events):
     events["is_c_prefixed"] = events.invoice.str.startswith("C")
     events["is_cancellation"] = events.is_c_prefixed | events.quantity.lt(0)
     # Service, manual, test and accounting entries must not create purchase activity.
-    non_product = {"POST", "DOT", "C2", "C3", "M", "D", "S", "BANK CHARGES", "B",
-                   "ADJUST", "ADJUST2", "AMAZONFEE", "CRUK", "TEST001", "TEST002"}
     events["is_purchase"] = (
         events.invoice.str.fullmatch(r"[0-9]+") & events.quantity.gt(0)
         & events.unit_price_mills.gt(0) & events.stock_code.notna()
-        & ~events.stock_code.str.upper().isin(non_product)
+        & ~events.stock_code.str.upper().isin(config.NON_PRODUCT_CODES)
     )
     events["event_type"] = "other"
     events.loc[events.is_purchase, "event_type"] = "purchase"
