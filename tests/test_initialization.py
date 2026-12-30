@@ -13,6 +13,9 @@ from src import config
 def test_project_layout():
     root = Path(__file__).resolve().parents[1]
     assert config.WORKBOOK_PATH == root / "data/raw/online_retail_II.xlsx"
+    assert config.PREDICTIONS_PATH == root / "artifacts/test_predictions.parquet"
+    assert config.METRICS_PATH == root / "artifacts/evaluation_metrics.json"
+    assert config.MODEL_PATH == root / "artifacts/churn_model.joblib"
     for directory in (
         config.RAW_DIR,
         config.PROCESSED_DIR,
@@ -22,6 +25,16 @@ def test_project_layout():
     ):
         assert directory.is_dir()
     assert Path(import_module("app").__file__) == root / "app/__init__.py"
+
+
+def test_campaign_defaults():
+    assert config.SOURCE_CURRENCY == "GBP"
+    assert config.CAMPAIGN_CURRENCY == "USD"
+    assert config.BUDGET_USD == 5_000
+    assert config.OFFER_COST_USD == 15
+    assert config.GROSS_MARGIN == 0.30
+    assert config.SAVE_RATE == 0.25
+    assert config.SPEND_LOOKBACK == timedelta(days=90)
 
 
 def test_provisional_calendar():
@@ -34,6 +47,7 @@ def test_provisional_calendar():
 
 def test_pinned_dependencies_import():
     requirements = config.PROJECT_ROOT / "requirements.txt"
+    active = set()
     for line in requirements.read_text(encoding="utf-8").splitlines():
         if not line or line.startswith("#"):
             continue
@@ -41,5 +55,12 @@ def test_pinned_dependencies_import():
         if requirement.marker and not requirement.marker.evaluate():
             continue
         package = requirement.name
+        assert package not in active, f"Duplicate active pin for {package}"
+        active.add(package)
         assert str(requirement.specifier) == f"=={version(package)}"
         import_module("sklearn" if package == "scikit-learn" else package)
+    required = {
+        "joblib", "matplotlib", "numpy", "openpyxl", "packaging", "pandas",
+        "pyarrow", "pytest", "scikit-learn", "scipy", "seaborn", "streamlit",
+    }
+    assert not required - active, f"Missing pins for {sorted(required - active)}"
