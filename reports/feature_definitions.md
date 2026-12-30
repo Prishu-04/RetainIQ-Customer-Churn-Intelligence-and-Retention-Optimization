@@ -15,14 +15,14 @@ Purchases use the [Phase 2 definition](data_quality.md). A merchandise cancellat
 | Field | Definition and purpose |
 |---|---|
 | `customer_id`, `cutoff_date` | Unique joint key. An ID can recur across dates. Keep identifiers separate from predictors. |
-| `recency_days` | Fractional elapsed days from the latest distinct order to cutoff. Use the first observed qualifying line to time an order, so later lines cannot create new orders. |
+| `recency_days` | Fractional days from the latest qualifying purchase line to cutoff. This is the same event used for the inclusive 365-day eligibility boundary, even when an invoice spans several timestamps. |
 | `frequency` | Distinct qualifying invoice numbers per customer. Line counts would overweight large baskets. |
 | `monetary_gbp` | Signed purchase and merchandise cancellation value. Captures observed net merchandise spend and preserves negative balances. |
 | `spend_90d_gbp` | Same signed sum over `[cutoff − 90 days, cutoff)`. Zero for no events. Returns from earlier purchases can make this negative. No clipping or forecasting. |
 | `avg_order_value_gbp` | Gross qualifying purchase value divided by frequency. Keeps original basket size interpretable when returns are unmatched. |
 | `tenure_days` | Fractional days since first observed order. Indicates how much history could accumulate. |
 | `cancellation_rate` | Distinct merchandise cancellation invoices divided by their count plus frequency. Zero with no cancellations. This bounded activity share does not estimate the fraction of purchases returned. |
-| `avg_purchase_interval_days` | Mean gap between successive invoice times, calculated as elapsed days between first and last order divided by frequency minus one. Null for one order. A zero gap is reserved for simultaneous orders. |
+| `avg_purchase_interval_days` | Mean gap between order starts. Time each invoice by its first qualifying line, then divide the span between first and last start by (frequency − 1). Null for one order. A zero gap is reserved for simultaneous orders. |
 | `unique_products` | Distinct qualifying purchased stock codes, preserving case. Measures observed basket variety. |
 | `country` | Normalized location of the last qualifying purchase line. Break timestamp ties by workbook sheet then Excel row. Keep `UNKNOWN` where recorded. This avoids imposing later locations on earlier history. |
 | `is_repeat` | True for at least two observed orders. Distinguishes missing intervals for single-order buyers. |
