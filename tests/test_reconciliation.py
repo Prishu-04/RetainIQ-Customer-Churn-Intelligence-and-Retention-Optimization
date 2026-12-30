@@ -2,6 +2,7 @@
 
 import json
 import sys
+from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 
@@ -113,8 +114,9 @@ def test_events_and_history(ledger):
     overlap = source[source.invoice_date.between(pd.Timestamp("2010-12-01 08:26"), pd.Timestamp("2010-12-09 20:01"))]
     first, second = (part for _, part in overlap.groupby("source_sheet", sort=False))
     fields = list(COLUMNS.values())
-    pd.testing.assert_series_equal(first.value_counts(fields, dropna=False).sort_index(),
-                                   second.value_counts(fields, dropna=False).sort_index())
+    assert Counter(first[fields].itertuples(index=False, name=None)) == Counter(
+        second[fields].itertuples(index=False, name=None)
+    )
     keys = ["source_sheet", "source_row"]
     timestamps = source.set_index(keys).invoice_date
     cancellations = events[events.is_cancellation].set_index(keys)
