@@ -3,7 +3,7 @@
 
 **AntBox Data Scientist Intern — KIIT 2028 Batch | Take-home assessment**
 
-> Phase 0 covers project setup, configuration and environment checks. The analysis, dashboard and deployment are planned. No measured business or model results are available yet.
+> The project includes environment setup, workbook ingestion and initial profiling. Cleaning, modeling, policy evaluation and deployment are pending.
 
 ## 1. Project description
 
@@ -127,6 +127,7 @@ RetainIQ/
 │   ├── __init__.py
 │   ├── config.py
 │   ├── data_loader.py
+│   ├── profile_data.py
 │   ├── data_cleaning.py
 │   ├── data_validation.py
 │   ├── feature_engineering.py
@@ -143,6 +144,8 @@ RetainIQ/
 │   └── streamlit_app.py
 ├── tests/
 │   ├── test_cleaning.py
+│   ├── test_ingestion.py
+│   ├── test_initialization.py
 │   ├── test_reconciliation.py
 │   ├── test_leakage.py
 │   ├── test_backtesting.py
@@ -152,6 +155,8 @@ RetainIQ/
 │   ├── evaluation_metrics.json
 │   └── churn_model.joblib           # Optional for offline reproducibility
 └── reports/
+    ├── initial_profile.json
+    ├── initial_profile.md
     ├── data_quality_report.csv
     ├── backtest_results.csv
     ├── policy_comparison.csv
@@ -175,6 +180,17 @@ python -s -m pytest -q
 On Windows, `.\vnv\python.exe` also works directly without activation. Use `-s` to exclude packages from the user profile. The requirements file selects pins by Python version and preserves the Python 3.11 reference pins. See [data setup](data/README.md) for the workbook location. Review `src/config.py` for paths, seed, provisional dates and campaign defaults.
 
 Use `snake_case` for Python modules, functions, variables, columns and generated filenames, `PascalCase` for classes and `UPPER_SNAKE_CASE` for constants. Name tests `test_*.py`, directories `*_DIR` in configuration and file paths `*_PATH`. Use ISO dates, explicit currency suffixes for monetary settings and fractions for rates.
+
+### Phase 1 workbook profile
+
+With the supplied workbook in `data/raw/` and `vnv` active, run the following commands from the project root.
+
+```powershell
+python -s -m src.profile_data
+python -s -m pytest -q -W error
+```
+
+`src.data_loader.load_transactions()` combines all source rows in memory and records the sheet and Excel row number. The profiling command writes the [aggregate JSON report](reports/initial_profile.json). See the [findings and counting conventions](reports/initial_profile.md). The ingestion timestamp changes on each run. Workbook integration tests skip when the local file is absent.
 
 The following commands are planned for later phases with the environment activated.
 
