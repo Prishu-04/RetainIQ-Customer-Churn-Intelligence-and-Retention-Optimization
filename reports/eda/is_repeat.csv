@@ -1,0 +1,3 @@
+is_repeat,customers,net_gbp,median_gbp,median_orders,median_recency_days,repeat_share,mean_cancellation_rate,net_share
+False,992,365514.471000,250.130000,1.000000,219.466319,0.000000,0.073673,0.029160
+True,3332,12169145.173000,1398.400000,5.000000,86.525000,1.000000,0.133029,0.970840
