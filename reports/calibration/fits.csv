@@ -1,0 +1,3 @@
+cutoff_date,training_rows,training_end,calibration_cutoff,calibration_end,calibration_rows,calibration_churned,platt_intercept,platt_slope,isotonic_knots
+2011-06-01,4239,2011-03-01,2011-03-01,2011-05-30,4260,2689,-0.1989520662006308,0.8682212484081252,62
+2011-09-01,8499,2011-05-30,2011-06-01,2011-08-30,4324,2740,0.031940438472914535,0.9611488603453623,76
