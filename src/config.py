@@ -13,6 +13,7 @@ WORKBOOK_PATH = RAW_DIR / "online_retail_II.xlsx"
 PROCESSED_DIR = DATA_DIR / "processed"
 LEDGER_PATH = PROCESSED_DIR / "transaction_ledger.parquet"
 EXCLUSIONS_PATH = PROCESSED_DIR / "excluded_lines.parquet"
+FEATURE_PATH = PROCESSED_DIR / "customer_features.parquet"
 ARTIFACTS_DIR = PROJECT_ROOT / "artifacts"
 PREDICTIONS_PATH = ARTIFACTS_DIR / "test_predictions.parquet"
 METRICS_PATH = ARTIFACTS_DIR / "evaluation_metrics.json"
@@ -21,6 +22,8 @@ REPORTS_DIR = PROJECT_ROOT / "reports"
 PROFILE_PATH = REPORTS_DIR / "initial_profile.json"
 QUALITY_PATH = REPORTS_DIR / "data_quality_report.csv"
 FIGURES_DIR = REPORTS_DIR / "figures"
+EDA_DIR = REPORTS_DIR / "eda"
+SNAPSHOT_SUMMARY_PATH = REPORTS_DIR / "snapshot_summary.csv"
 
 RANDOM_SEED = 42
 PREDICTION_HORIZON = timedelta(days=90)
@@ -43,3 +46,10 @@ OFFER_COST_USD = 15
 GROSS_MARGIN = 0.30
 SAVE_RATE = 0.25
 SPEND_LOOKBACK = timedelta(days=90)
+ACTIVE_LOOKBACK = timedelta(days=365)
+WHOLESALE_QUANTILE = 0.99
+WHOLESALE_REFERENCE_END = min(CUTOFF_DATES)
+
+# Phase 2 non-merchandise codes, shared by purchases and feature-level returns.
+NON_PRODUCT_CODES = {"POST", "DOT", "C2", "C3", "M", "D", "S", "BANK CHARGES", "B",
+                     "ADJUST", "ADJUST2", "AMAZONFEE", "CRUK", "TEST001", "TEST002"}
