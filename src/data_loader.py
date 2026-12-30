@@ -7,7 +7,6 @@ if __package__ is None:
     # Executed as script (e.g. `python src/data_loader.py`), add repo root to path
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from pathlib import Path
 import pandas as pd
 from openpyxl import load_workbook
 from src.config import WORKBOOK_PATH
@@ -32,12 +31,11 @@ def load_transactions(path: Path = WORKBOOK_PATH) -> pd.DataFrame:
         for sheet in workbook.worksheets:
             rows = sheet.iter_rows(values_only=True)
             header = next(rows, ())
-            if header != tuple(col):
+            if header != tuple(COLUMNS):
                 raise ValueError(f"Unexpected header in {sheet.title}: {header!r}")
-            
+
             # Object dtype preserves mixed integer/text codes and empty cells.
-            column = list(col.values())
-            frame = pd.DataFrame(rows, columns=column, dtype=object)
+            frame = pd.DataFrame(rows, columns=list(COLUMNS.values()), dtype=object)
             if frame.empty or len(frame) != sheet.max_row - 1:
                 raise ValueError(f"Unexpected row count in {sheet.title}")
             frame["source_sheet"] = sheet.title
@@ -46,3 +44,11 @@ def load_transactions(path: Path = WORKBOOK_PATH) -> pd.DataFrame:
     finally:
         workbook.close()
     return pd.concat(frames, ignore_index=True)
+
+
+if __name__ == "__main__":
+    print(f"Loading {WORKBOOK_PATH.name}...", flush=True)
+    transactions = load_transactions()
+    for sheet, count in transactions.source_sheet.value_counts(sort=False).items():
+        print(f"{sheet}  {count:,} rows")
+    print(f"Loaded {len(transactions):,} rows with {len(COLUMNS)} source columns and 2 provenance columns.")
