@@ -28,6 +28,8 @@ FIGURES_DIR = REPORTS_DIR / "figures"
 EDA_DIR = REPORTS_DIR / "eda"
 SNAPSHOT_SUMMARY_PATH = REPORTS_DIR / "snapshot_summary.csv"
 FOLD_CALENDAR_PATH = REPORTS_DIR / "fold_calendar.csv"
+BACKTEST_RESULTS_PATH = REPORTS_DIR / "backtest_results.csv"
+RELIABILITY_PATH = REPORTS_DIR / "reliability_bins.csv"
 PREVALENCE_PATH = REPORTS_DIR / "churn_prevalence.csv"
 
 RANDOM_SEED = 42
