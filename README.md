@@ -161,16 +161,25 @@ RetainIQ/
 
 See [architecture.md](architecture.md) for module responsibilities and data flow, [specification.md](specification.md) for acceptance criteria, and [design_system.md](design_system.md) for dashboard requirements.
 
-## 9. Intended local execution
+## 9. Local development
 
-After implementing the modules, document and test the exact commands. The following is a proposed interface, not a claim that the commands already work:
+Phase 0 initializes the directories and packages, configuration and environment tests. The tree above includes planned files for later phases. Use Python 3.11 from the repository root. On Windows PowerShell, run the following with Python 3.11 installed.
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+If the Windows launcher lacks Python 3.11, use `uv venv --python 3.11 --managed-python --seed .venv` with uv installed in place of the first command. On macOS or Linux, create the environment with `python3.11 -m venv .venv` and use `.venv/bin/python` for the remaining commands. See [data setup](data/README.md) for the workbook location. Review `src/config.py` for paths, seed, provisional dates and campaign defaults.
+
+Use `snake_case` for Python modules, functions, variables, columns and generated filenames, `PascalCase` for classes and `UPPER_SNAKE_CASE` for constants. Name tests `test_*.py`, directories `*_DIR` in configuration and file paths `*_PATH`. Use ISO dates, explicit currency suffixes for monetary settings and fractions for rates.
+
+The following commands are planned for later phases with the environment activated.
 
 ```bash
-python -m venv .venv
-# Activate the environment using the command appropriate to your OS.
-python -m pip install -r requirements.txt
 python -m src.pipeline
-python -m pytest
 python -m streamlit run app/streamlit_app.py
 ```
 
