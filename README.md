@@ -271,7 +271,7 @@ See the [window-wise comparison and figures](reports/model_evaluation.md), [metr
 
 ### Phase 7 budget-constrained retention
 
-Run from the project root with `vnv` active and the Phase 4 labels and Phase 5 predictions available.
+Run from the project root with `vnv` active after Phase 6. The campaign report uses the Phase 4 labels, Phase 5 predictions and the input hashes in `artifacts/evaluation_metrics.json`. If predictions or labels have changed, regenerate Phase 6 results first.
 
 ```powershell
 Set-Location src
