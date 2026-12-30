@@ -36,7 +36,7 @@ All ties use ascending customer ID as text. The cap is the smaller of the eligib
 
 ## Interpretation
 
-All decisions are fixed using only the precomputed prediction table before reading any outcomes. Expected profit sums the same customer-level expected values across each policy's targets. For evaluation only, replace `p` with the held-out binary churn label `y` and sum `y × 0.25 × 0.30 × S − 15` across the targets. Simulated ROI equals 100 times simulated net profit divided by expenditure. No realized future spend enters either formula.
+All decisions are fixed using only the precomputed prediction table before reading any outcomes. Once selection is complete, the report checks the prediction and label files against the hashes recorded during Phase 6. It rejects missing decision flags, inconsistent horizons and incorrect target counts. Expected profit sums the same customer-level expected values across each policy's targets. For evaluation only, replace `p` with the held-out binary churn label `y` and sum `y × 0.25 × 0.30 × S − 15` across the targets. Simulated ROI equals 100 times simulated net profit divided by expenditure. No realized future spend enters either formula.
 
 Policy A selected 333 customers with zero recent net spend in every window. Its loss therefore equals the offer cost. In September, Policy B selected 332 zero balances and one negative balance. Signed returns can make the contribution negative and ROI fall below −100%. This reflects the stipulated trailing-spend proxy and does not establish that those customers have no future value.
 

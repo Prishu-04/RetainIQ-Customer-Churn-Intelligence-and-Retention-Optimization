@@ -1,5 +1,7 @@
 """Select offers from frozen predictions, then evaluate against separate 90-day labels."""
 
+import hashlib
+import json
 import sys
 from dataclasses import dataclass
 from decimal import Decimal, ROUND_HALF_UP
@@ -24,8 +26,8 @@ CENT = Decimal("0.01")
 
 @dataclass(frozen=True)
 class Campaign:
-    budget_usd: Decimal = Decimal(config.BUDGET_USD)
-    cost_usd: Decimal = Decimal(config.OFFER_COST_USD)
+    budget_usd: Decimal = Decimal(str(config.BUDGET_USD))
+    cost_usd: Decimal = Decimal(str(config.OFFER_COST_USD))
     margin: Decimal = Decimal(str(config.GROSS_MARGIN))
     save_rate: Decimal = Decimal(str(config.SAVE_RATE))
     usd_per_gbp: Decimal = Decimal(str(config.USD_PER_GBP))
@@ -53,10 +55,14 @@ def select_targets(predictions, campaign):
     allowed = set(cols) | {"label_end", "baseline_probability", "is_repeat", "is_wholesale"}
     if not set(cols).issubset(predictions) or set(predictions) - allowed:
         raise ValueError("Expected label-free prediction columns")
+    if "label_end" in predictions and not predictions.label_end.eq(
+            predictions.cutoff_date + config.PREDICTION_HORIZON).all():
+        raise ValueError("Incorrect prediction horizon")
     rows = predictions[cols].reset_index(drop=True).copy()
     if (rows.cutoff_date.nunique() != 1 or rows.duplicated(KEY).any() or rows.isna().any().any()
             or not np.isfinite(rows[cols[2:]].to_numpy(dtype=float)).all()
-            or not rows.churn_probability.between(0, 1).all() or rows.recency_days.lt(0).any()):
+            or not rows.churn_probability.between(0, 1).all()
+            or not rows.recency_days.between(0, config.ACTIVE_LOOKBACK.days, inclusive="right").all()):
         raise ValueError("Expected one valid prediction per customer for a single cutoff")
     rows["spend_90d_usd"] = [Decimal(str(v)) * campaign.usd_per_gbp for v in rows.spend_90d_gbp]
     rows["saved_margin_usd"] = rows.spend_90d_usd * (campaign.save_rate * campaign.margin)
@@ -75,6 +81,13 @@ def evaluate_targets(decisions, labels, campaign):
     """Use outcomes only after all three selections have been fixed."""
     if decisions.attrs.get("campaign") != campaign:
         raise ValueError("Selection and evaluation assumptions differ")
+    if decisions.cutoff_date.nunique() != 1:
+        raise ValueError("Expected one campaign window")
+    for policy in POLICIES:
+        flag = f"target_{policy}"
+        if (flag not in decisions or not pd.api.types.is_bool_dtype(decisions[flag])
+                or decisions[flag].isna().any()):
+            raise ValueError(f"Missing or invalid decision flags for Policy {policy}")
     if (set(labels) != {*KEY, "label_end", "churn"} or labels.isna().any().any()
             or not labels.churn.isin([0, 1]).all()
             or not labels.label_end.eq(labels.cutoff_date + config.PREDICTION_HORIZON).all()):
@@ -90,6 +103,9 @@ def evaluate_targets(decisions, labels, campaign):
             raise ValueError("Budget exceeded")
         if policy == "C" and selected.expected_net_usd.le(0).any():
             raise ValueError("Non-positive target under Policy C")
+        candidates = int(joined.expected_net_usd.gt(0).sum()) if policy == "C" else len(joined)
+        if len(selected) != campaign.capacity(candidates):
+            raise ValueError(f"Incomplete selection for Policy {policy}")
         predicted = sum(selected.expected_net_usd, Decimal(0))
         simulated = sum(selected.loc[selected.churn.eq(1), "saved_margin_usd"], Decimal(0)) - expense
         results.append(dict(cutoff_date=joined.cutoff_date.iloc[0].date(), label_end=joined.label_end.iloc[0].date(),
@@ -140,6 +156,15 @@ def plot_profit(results):
     fig.savefig(config.FIGURES_DIR / "policy_profit.png", dpi=150)
 
 
+def verify_inputs(paths):
+    """Reject stale or substituted scores and outcomes from a different evaluation."""
+    hashes = json.loads(config.METRICS_PATH.read_text(encoding="utf-8"))["inputs_sha256"]
+    for path in paths:
+        key = path.relative_to(config.PROJECT_ROOT).as_posix()
+        if hashlib.sha256(path.read_bytes()).hexdigest() != hashes.get(key):
+            raise ValueError(f"{key} differs from the Phase 6 evaluation")
+
+
 def run():
     campaign = Campaign()
     predictions = pd.read_parquet(config.PREDICTIONS_PATH)
@@ -148,8 +173,11 @@ def run():
         raise ValueError("Unexpected campaign windows")
     # Freeze every decision before accessing any outcomes.
     plans = {day: select_targets(group, campaign) for day, group in predictions.groupby("cutoff_date")}
-    development = pd.read_parquet(config.BACKTEST_DIR / "labels.parquet")
-    test = pd.read_parquet(config.FINAL_TEST_DIR / "labels.parquet")
+    development_path = config.BACKTEST_DIR / "labels.parquet"
+    final_path = config.FINAL_TEST_DIR / "labels.parquet"
+    verify_inputs([config.PREDICTIONS_PATH, development_path, final_path])
+    development = pd.read_parquet(development_path)
+    test = pd.read_parquet(final_path)
     reports = []
     for day, plan in plans.items():
         final = day == days[-1]

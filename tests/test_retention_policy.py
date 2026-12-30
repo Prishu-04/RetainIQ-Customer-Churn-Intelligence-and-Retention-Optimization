@@ -1,5 +1,6 @@
 """Check the campaign engine against frozen out-of-time customers and labels."""
 
+import json
 import sys
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
@@ -122,9 +123,54 @@ def test_reject_contaminated_or_misaligned_data(scores, final):
         rp.evaluate_targets(plan, y, c)
 
 
+@pytest.mark.parametrize("field", ["label_end", "recency_days"])
+def test_invalid_prediction_dates(final, field):
+    x, _ = final
+    bad = x.copy()
+    bad.loc[bad.index[0], field] = (x.label_end.max() + pd.Timedelta(days=1)
+                                     if field == "label_end" else config.ACTIVE_LOOKBACK.days + 1)
+    with pytest.raises(ValueError):
+        rp.select_targets(bad, rp.Campaign())
+
+
+@pytest.mark.parametrize("issue", ["null", "numeric", "underfilled", "nonpositive"])
+def test_corrupt_decisions(final, issue):
+    x, y = final
+    campaign = rp.Campaign()
+    plan = rp.select_targets(x, campaign)
+    selected = plan.target_C.idxmax()
+    if issue == "numeric":
+        plan["target_C"] = plan.target_C.astype(int)
+    elif issue == "null":
+        plan["target_C"] = plan.target_C.astype("boolean")
+        plan.loc[selected, "target_C"] = pd.NA
+    else:
+        plan.loc[selected, "target_C"] = False
+        if issue == "nonpositive":
+            plan.loc[plan.expected_net_usd.le(0).idxmax(), "target_C"] = True
+    with pytest.raises(ValueError, match="decision flags|Incomplete selection|Non-positive"):
+        rp.evaluate_targets(plan, y, campaign)
+
+
+def test_stale_prediction_rejected(monkeypatch, tmp_path):
+    manifest = json.loads(config.METRICS_PATH.read_text())
+    manifest["inputs_sha256"].pop(config.PREDICTIONS_PATH.relative_to(config.PROJECT_ROOT).as_posix())
+    path = tmp_path / "metrics.json"
+    path.write_text(json.dumps(manifest))
+    monkeypatch.setattr(config, "METRICS_PATH", path)
+    with pytest.raises(ValueError, match="Phase 6"):
+        rp.verify_inputs([config.PREDICTIONS_PATH])
+
+
 def test_decisions_frozen_before_label_reads(monkeypatch, tmp_path):
     read, select = pd.read_parquet, rp.select_targets
     completed = []
+    verify = rp.verify_inputs
+
+    def guarded_verify(paths):
+        assert completed == list(config.CUTOFF_DATES[1:])
+        return verify(paths)
+
     def guarded_read(path):
         if path != config.PREDICTIONS_PATH:
             assert completed == list(config.CUTOFF_DATES[1:])
@@ -136,6 +182,7 @@ def test_decisions_frozen_before_label_reads(monkeypatch, tmp_path):
         return plan
 
     monkeypatch.setattr(pd, "read_parquet", guarded_read)
+    monkeypatch.setattr(rp, "verify_inputs", guarded_verify)
     monkeypatch.setattr(rp, "select_targets", record_plan)
     for field in ("POLICY_RESULTS_PATH", "RECOMMENDATION_PATH", "FIGURES_DIR"):
         monkeypatch.setattr(config, field, tmp_path / getattr(config, field).name)
