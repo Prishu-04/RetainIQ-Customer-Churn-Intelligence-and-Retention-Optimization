@@ -3,7 +3,7 @@
 
 **AntBox Data Scientist Intern — KIIT 2028 Batch | Take-home assessment**
 
-> The project includes workbook ingestion, initial profiling and a reconciled transaction ledger. Customer snapshots, modeling, policy evaluation and deployment are pending.
+> The project includes workbook ingestion, a reconciled transaction ledger, exploratory analysis and historical customer snapshots. Labeling, modeling, policy evaluation and deployment are pending.
 
 ## 1. Project description
 
@@ -211,6 +211,21 @@ Set-Location ..
 ```
 
 The [cleaning decisions and results](reports/data_quality.md) explain the [reconciliation](reports/data_quality_report.csv) and monthly chart. Keep both Parquet files in `data/processed/` local. Amounts in `unit_price_mills` and `line_mills` are integer thousandths of GBP. The final ledger retains anonymous lines. The last report row is a separate known-ID view.
+
+### Phase 3 exploratory analysis and customer features
+
+After generating the Phase 2 ledger, run these scripts directly with `vnv` active from the project root.
+
+```powershell
+Set-Location src
+python feature_engineering.py
+python eda.py
+Set-Location ../tests
+python test_features.py
+Set-Location ..
+```
+
+See the [EDA and figures](reports/eda/README.md), [feature definitions](reports/feature_definitions.md) and [cutoff counts](reports/snapshot_summary.csv). Customer rows stay local in `data/processed/customer_features.parquet`. For a single custom snapshot, run `python feature_engineering.py 2011-07-01` inside `src/`. Date-specific outputs go to `data/processed/` without replacing the configured exports.
 
 The following commands are planned for later phases with the environment activated.
 
