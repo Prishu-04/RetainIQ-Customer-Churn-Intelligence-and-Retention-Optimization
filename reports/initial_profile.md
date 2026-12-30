@@ -1,6 +1,6 @@
 # Online Retail II initial profile
 
-The [machine-readable profile](initial_profile.json) contains the source SHA-256, UTC ingestion time, observed cell types, sheet summaries and counts by country. Regenerate it with `python -s -m src.profile_data` from the repository root. This interpretation applies to the supplied workbook. No rows were removed, corrected, matched or imputed.
+The [machine-readable profile](initial_profile.json) contains the source SHA-256, UTC ingestion time, observed cell types, sheet summaries and counts by country. Regenerate it with `python profile_data.py` from `src/`. This interpretation applies to the supplied workbook. No rows were removed, corrected, matched or imputed.
 
 ## Source reconciliation
 
