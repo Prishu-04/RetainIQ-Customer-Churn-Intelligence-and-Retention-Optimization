@@ -22,6 +22,8 @@ online+retail+ii.zip
 !/data/raw/.gitkeep
 /data/processed/*
 !/data/processed/.gitkeep
+/artifacts/test_predictions.parquet
+/artifacts/churn_model.joblib
 
 # Credentials
 .env
