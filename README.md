@@ -174,7 +174,7 @@ Phase 0 initializes the directories and packages, configuration and environment 
 conda activate ./vnv
 python -s -m pip install --no-user -r requirements.txt
 python -s -m pip check
-python -s -m pytest -q
+python tests/test_initialization.py
 ```
 
 On Windows, `.\vnv\python.exe` also works directly without activation. Use `-s` to exclude packages from the user profile. The requirements file selects pins by Python version and preserves the Python 3.11 reference pins. See [data setup](data/README.md) for the workbook location. Review `src/config.py` for paths, seed, provisional dates and campaign defaults.
@@ -183,11 +183,16 @@ Use `snake_case` for Python modules, functions, variables, columns and generated
 
 ### Phase 1 workbook profile
 
-With the supplied workbook in `data/raw/` and `vnv` active, run the following commands from the project root.
+With the supplied workbook in `data/raw/` and `vnv` active, run each file directly from its directory. The loader prints sheet counts. The profiler loads the workbook independently, so the loader run is optional.
 
 ```powershell
-python -s -m src.profile_data
-python -s -m pytest -q -W error
+Set-Location src
+python data_loader.py
+python profile_data.py
+Set-Location ../tests
+python test_initialization.py
+python test_ingestion.py
+Set-Location ..
 ```
 
 `src.data_loader.load_transactions()` combines all source rows in memory and records the sheet and Excel row number. The profiling command writes the [aggregate JSON report](reports/initial_profile.json). See the [findings and counting conventions](reports/initial_profile.md). The ingestion timestamp changes on each run. Workbook integration tests skip when the local file is absent.
