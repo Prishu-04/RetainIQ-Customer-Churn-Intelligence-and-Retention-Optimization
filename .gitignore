@@ -16,7 +16,8 @@ build/
 dist/
 
 # Local workbook, raw data and intermediate outputs
-/online_retail_II.xlsx
+online_retail_II.xlsx
+online+retail+ii.zip
 /data/raw/*
 !/data/raw/.gitkeep
 /data/processed/*

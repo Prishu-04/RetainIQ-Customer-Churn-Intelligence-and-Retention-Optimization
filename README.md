@@ -3,7 +3,7 @@
 
 **AntBox Data Scientist Intern — KIIT 2028 Batch | Take-home assessment**
 
-> Implementation blueprint. This repository is intended to be built independently by the candidate. No measured results, deployment URL, or completed functionality are claimed in this document.
+> Phase 0 covers project setup, configuration and environment checks. The analysis, dashboard and deployment are planned. No measured business or model results are available yet.
 
 ## 1. Project description
 
