@@ -1,5 +1,11 @@
 """Generate the raw workbook profile with `python -m src.profile_data`."""
 
+import sys
+from pathlib import Path
+
+if __package__ is None:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 import hashlib
 import json
 from datetime import datetime, timezone

@@ -1,6 +1,11 @@
 """Shared project defaults. Importing this module does not read or write data."""
-from datetime import date, timedelta
+import sys
 from pathlib import Path
+
+if __package__ is None:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from datetime import date, timedelta
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = PROJECT_ROOT / "data"
 RAW_DIR = DATA_DIR / "raw"

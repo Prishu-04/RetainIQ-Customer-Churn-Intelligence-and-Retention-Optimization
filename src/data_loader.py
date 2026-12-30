@@ -1,14 +1,18 @@
 """Read Online Retail II in workbook order, preserving the Excel cell values."""
 
+import sys
 from pathlib import Path
 
+if __package__ is None:
+    # Executed as script (e.g. `python src/data_loader.py`), add repo root to path
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from pathlib import Path
 import pandas as pd
 from openpyxl import load_workbook
-
 from src.config import WORKBOOK_PATH
 
-
-COLUMNS = {
+col = {
     "Invoice": "invoice",
     "StockCode": "stock_code",
     "Description": "description",
@@ -18,7 +22,7 @@ COLUMNS = {
     "Customer ID": "customer_id",
     "Country": "country",
 }
-
+COLUMNS = col  # public alias for tests and other modules
 
 def load_transactions(path: Path = WORKBOOK_PATH) -> pd.DataFrame:
     """Combine every sheet. Fail on unexpected headers rather than skip rows."""
@@ -28,10 +32,12 @@ def load_transactions(path: Path = WORKBOOK_PATH) -> pd.DataFrame:
         for sheet in workbook.worksheets:
             rows = sheet.iter_rows(values_only=True)
             header = next(rows, ())
-            if header != tuple(COLUMNS):
+            if header != tuple(col):
                 raise ValueError(f"Unexpected header in {sheet.title}: {header!r}")
+            
             # Object dtype preserves mixed integer/text codes and empty cells.
-            frame = pd.DataFrame(rows, columns=list(COLUMNS.values()), dtype=object)
+            column = list(col.values())
+            frame = pd.DataFrame(rows, columns=column, dtype=object)
             if frame.empty or len(frame) != sheet.max_row - 1:
                 raise ValueError(f"Unexpected row count in {sheet.title}")
             frame["source_sheet"] = sheet.title
