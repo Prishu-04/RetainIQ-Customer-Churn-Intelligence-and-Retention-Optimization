@@ -3,7 +3,7 @@
 
 **AntBox Data Scientist Intern — KIIT 2028 Batch | Take-home assessment**
 
-> The project includes environment setup, workbook ingestion and initial profiling. Cleaning, modeling, policy evaluation and deployment are pending.
+> The project includes workbook ingestion, initial profiling and a reconciled transaction ledger. Customer snapshots, modeling, policy evaluation and deployment are pending.
 
 ## 1. Project description
 
@@ -196,6 +196,21 @@ Set-Location ..
 ```
 
 `src.data_loader.load_transactions()` combines all source rows in memory and records the sheet and Excel row number. The profiling command writes the [aggregate JSON report](reports/initial_profile.json). See the [findings and counting conventions](reports/initial_profile.md). The ingestion timestamp changes on each run. Workbook integration tests skip when the local file is absent.
+
+### Phase 2 cleaning and reconciliation
+
+Use the original workbook matching the Phase 1 hash. From the repository root with `vnv` active, run each file directly in its directory.
+
+```powershell
+Set-Location src
+python data_cleaning.py
+python data_validation.py
+Set-Location ../tests
+python test_reconciliation.py
+Set-Location ..
+```
+
+The [cleaning decisions and results](reports/data_quality.md) explain the [reconciliation](reports/data_quality_report.csv) and monthly chart. Keep both Parquet files in `data/processed/` local. Amounts in `unit_price_mills` and `line_mills` are integer thousandths of GBP. The final ledger retains anonymous lines. The last report row is a separate known-ID view.
 
 The following commands are planned for later phases with the environment activated.
 
