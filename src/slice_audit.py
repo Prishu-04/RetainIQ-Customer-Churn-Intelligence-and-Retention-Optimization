@@ -36,6 +36,9 @@ def cohorts():
     if len(joined) != len(plans):
         raise ValueError('Incomplete segment coverage')
     joined['role'] = joined.cutoff_date.map(calendar.role)
+    # The joins above discard the policy engine's campaign metadata.
+    joined.attrs['campaign'] = campaign
+    joined.attrs['eligible'] = calendar.eligible.to_dict()
     return joined, campaign
 
 
@@ -70,8 +73,21 @@ def policy_summary(group, policy, campaign):
 
 
 def audit(rows, campaign):
+    if rows.attrs.get('campaign') != campaign:
+        raise ValueError('Campaign differs from the frozen selections')
+    if rows.groupby('cutoff_date').size().to_dict() != rows.attrs.get('eligible'):
+        raise ValueError('Audit requires complete evaluation windows')
+    if rows.duplicated(KEY).any() or rows[KEY + ['is_repeat', 'is_wholesale', 'churn']].isna().any().any():
+        raise ValueError('Incomplete or duplicate customer observations')
     models, policies = [], []
     for day, window in rows.groupby('cutoff_date'):
+        # Check against the full window's ranks, never a fresh budget per segment.
+        capacity = campaign.capacity(len(window))
+        for policy in POLICIES:
+            flag = window[f'target_{policy}']
+            expected = window[f'rank_{policy}'].le(capacity).fillna(False)
+            if not pd.api.types.is_bool_dtype(flag) or flag.isna().any() or not flag.eq(expected).all():
+                raise ValueError(f'Invalid selection for Policy {policy}')
         for dimension, membership in segments(window).items():
             for segment in membership.unique():
                 group = window[membership.eq(segment)]

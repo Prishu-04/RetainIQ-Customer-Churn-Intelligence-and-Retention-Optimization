@@ -89,6 +89,32 @@ def test_sparse_and_unknown(data):
     assert sa.model_summary(rows[rows.churn.eq(0)].head(3))['roc_auc'] is None
 
 
+@pytest.mark.parametrize('change', [{'budget_usd': 0}, {'save_rate': 0}])
+def test_conflicting_campaign(data, change):
+    with pytest.raises(ValueError, match='Campaign differs'):
+        sa.audit(data[0], sa.Campaign(**change))
+
+
+def test_partial_window_rejected(data):
+    rows = data[0]
+    with pytest.raises(ValueError, match='complete evaluation windows'):
+        sa.audit(rows.drop(rows.target_C.idxmax()), sa.Campaign())
+
+
+@pytest.mark.parametrize('issue', ['missing', 'swapped'])
+def test_invalid_global_selection(data, issue):
+    rows = data[0].copy()
+    selected = rows.target_C.idxmax()
+    if issue == 'missing':
+        rows['target_C'] = rows.target_C.astype('boolean')
+        rows.loc[selected, 'target_C'] = pd.NA
+    else:
+        rows.loc[selected, 'target_C'] = False
+        rows.loc[rows.rank_C.eq(334).idxmax(), 'target_C'] = True
+    with pytest.raises(ValueError, match='Invalid selection for Policy C'):
+        sa.audit(rows, sa.Campaign())
+
+
 def test_selection_precedes_outcomes(monkeypatch):
     original, read = sa.select_targets, sa.evaluate.load_cohorts
     seen = []
