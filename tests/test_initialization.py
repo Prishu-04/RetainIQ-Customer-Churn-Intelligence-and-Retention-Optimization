@@ -1,10 +1,14 @@
 """Phase 0 checks require no customer data."""
 
+import sys
+from pathlib import Path
+
+if __package__ is None:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 from datetime import timedelta
 from importlib import import_module
 from importlib.metadata import version
-from pathlib import Path
-
 from packaging.requirements import Requirement
 
 from src import config
