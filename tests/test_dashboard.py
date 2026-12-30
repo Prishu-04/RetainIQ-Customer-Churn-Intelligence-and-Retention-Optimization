@@ -3,6 +3,7 @@
 import hashlib
 import json
 import sys
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 import pandas as pd
@@ -36,7 +37,11 @@ def check_results(app, expected):
         assert f'Targeted <b>{row.targeted:,}</b>' in card
         assert f'Spent <b>{money(row.expenditure_usd)}</b>' in card
         assert money(row.unused_budget_usd) in card
-        assert (f'{row.roi_pct:+,.2f}% ROI' if row.roi_pct is not None else 'N/A ROI') in card
+        if row.expenditure_usd:
+            roi = 100 * row.simulated_net_profit_usd / row.expenditure_usd
+            assert f'{roi.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP):+,.2f}% ROI' in card
+        else:
+            assert 'N/A ROI' in card
     best = expected.simulated_net_profit_usd.max()
     advice = html(app, "advice")
     if best > 0:
@@ -82,6 +87,16 @@ def test_sliders_reset_and_zero_states():
     assert [v.value for v in app.slider] == [5000, 15, 30, 25]
     assert "Default scenario" in html(app, "advice")
     assert not app.info
+
+
+def test_roi_rounding_matches_offline_report():
+    app = start()
+    for key, value in [("budget", 100), ("cost", 1), ("margin", 100), ("save", 100)]:
+        app.slider(key=key).set_value(value)
+    app.run()
+    churn_only = html(app, "policies").split('<article class="policy"')[2]
+    # The final window gives exactly -119.125 USD on 100 USD spent.
+    assert "-$119.13" in churn_only and "-119.13% ROI" in churn_only
 
 
 def test_lookup_rank_budget_and_policy():

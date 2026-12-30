@@ -3,7 +3,7 @@
 import hashlib
 import json
 import sys
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from io import BytesIO
 from pathlib import Path
 
@@ -15,7 +15,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src import config
-from src.retention_policy import Campaign, evaluate_targets, money, select_targets
+from src.retention_policy import CENT, Campaign, evaluate_targets, money, select_targets
 
 
 NAMES = {"A": "Heuristic", "B": "Churn-only", "C": "Expected value"}
@@ -74,7 +74,9 @@ def comparison(results):
     for r in results.itertuples():
         net = r.simulated_net_profit_usd
         color = "gain" if net > 0 else "loss" if net < 0 else ""
-        roi = f"{r.roi_pct:+,.2f}%" if r.roi_pct is not None else "N/A"
+        roi = "N/A"
+        if r.roi_pct is not None:
+            roi = f"{r.roi_pct.quantize(CENT, rounding=ROUND_HALF_UP):+,.2f}%"
         cards.append(f'''<article class="policy" style="--accent:{COLORS[r.policy]}">
             <div class="line"><strong><span class="letter">{r.policy}</span> {NAMES[r.policy]}</strong></div>
             <div class="note">{RULES[r.policy]}</div>
