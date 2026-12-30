@@ -3,7 +3,7 @@
 
 **AntBox Data Scientist Intern — KIIT 2028 Batch | Take-home assessment**
 
-> The project includes ingestion, reconciliation, exploratory analysis, customer snapshots, 90-day labels, expanding temporal folds and out-of-time baseline and logistic predictions. Model evaluation, policy evaluation and deployment are pending.
+> The project includes ingestion, reconciliation, exploratory analysis, customer snapshots, 90-day labels, expanding temporal folds and out-of-time model evaluation. Policy evaluation and deployment are pending.
 
 ## 1. Project description
 
@@ -255,6 +255,20 @@ Set-Location ..
 
 See [model decisions](reports/model_development.md) and the [run manifest](artifacts/model_manifest.json). The local `artifacts/test_predictions.parquet` contains both validation dates and the final test date. The outcomes stay in the Phase 4 label files.
 
+### Phase 6 model evaluation
+
+With the Phase 4 labels and frozen Phase 5 predictions present, run from the project root with `vnv` active.
+
+```powershell
+Set-Location src
+python evaluate.py
+Set-Location ../tests
+python test_evaluate.py
+Set-Location ..
+```
+
+See the [window-wise comparison and figures](reports/model_evaluation.md), [metrics CSV](reports/backtest_results.csv), [reliability bins](reports/reliability_bins.csv) and [JSON results](artifacts/evaluation_metrics.json). Evaluation reads the final test outcomes for reporting. It leaves the fitted models and label-free policy inputs unchanged.
+
 The following commands are planned for later phases with the environment activated.
 
 ```bash
@@ -292,7 +306,7 @@ Suggested first choices: slice audit, calibration and bootstrap/heatmap, only af
 - [ ] Customer-level dataset rebuilt reproducibly.
 - [ ] Chronological non-overlapping 90-day windows and unit-tested leakage prevention.
 - [ ] Active-customer rule, churn label and model selection justified.
-- [ ] Baseline and model results across **every** test window, including required metrics and reliability chart.
+- [x] Baseline and model results across **every** test window, including required metrics and reliability chart.
 - [ ] All three policies evaluated under the same budget and assumptions.
 - [ ] Three-sentence recommendation: policy, financial value, biggest risk.
 - [ ] Public app, required sliders, policy comparison and customer lookup.
