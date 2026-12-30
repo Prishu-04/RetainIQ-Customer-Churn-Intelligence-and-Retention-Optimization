@@ -3,7 +3,7 @@
 
 **AntBox Data Scientist Intern — KIIT 2028 Batch | Take-home assessment**
 
-> The project includes workbook ingestion, a reconciled transaction ledger, exploratory analysis and historical customer snapshots. Labeling, modeling, policy evaluation and deployment are pending.
+> The project includes ingestion, reconciliation, exploratory analysis, historical customer snapshots, 90-day inactivity labels and expanding temporal folds. Modeling, policy evaluation and deployment are pending.
 
 ## 1. Project description
 
@@ -226,6 +226,20 @@ Set-Location ..
 ```
 
 See the [EDA and figures](reports/eda/README.md), [feature definitions](reports/feature_definitions.md) and [cutoff counts](reports/snapshot_summary.csv). Customer rows stay local in `data/processed/customer_features.parquet`. For a single custom snapshot, run `python feature_engineering.py 2011-07-01` inside `src/`. Date-specific outputs go to `data/processed/` without replacing the configured exports.
+
+### Phase 4 churn labels and temporal folds
+
+After Phase 3, run the following from the project root with `vnv` active. `backtesting.py` calls the label builder and checks each snapshot against pre-cutoff history before writing the split files.
+
+```powershell
+Set-Location src
+python backtesting.py
+Set-Location ../tests
+python test_backtesting.py
+Set-Location ..
+```
+
+See the [fold calendar](reports/fold_calendar.csv), [development prevalence](reports/churn_prevalence.csv) and [temporal rules and leakage tests](reports/leakage_tests.md). Use `validation_folds()` for development. Final outcomes remain separate under `data/processed/backtest/final_test/`.
 
 The following commands are planned for later phases with the environment activated.
 
