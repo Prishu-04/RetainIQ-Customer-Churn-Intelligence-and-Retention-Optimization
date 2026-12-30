@@ -30,6 +30,8 @@ SNAPSHOT_SUMMARY_PATH = REPORTS_DIR / "snapshot_summary.csv"
 FOLD_CALENDAR_PATH = REPORTS_DIR / "fold_calendar.csv"
 BACKTEST_RESULTS_PATH = REPORTS_DIR / "backtest_results.csv"
 RELIABILITY_PATH = REPORTS_DIR / "reliability_bins.csv"
+POLICY_RESULTS_PATH = REPORTS_DIR / "policy_comparison.csv"
+RECOMMENDATION_PATH = REPORTS_DIR / "business_recommendation.md"
 PREVALENCE_PATH = REPORTS_DIR / "churn_prevalence.csv"
 
 RANDOM_SEED = 42
@@ -44,7 +46,8 @@ CUTOFF_DATES = (
     date(2011, 9, 1),
 )
 
-# Keep source and campaign amounts separate until a currency rule is chosen.
+# Fixed planning assumption for campaign calculations only, not a historical quote.
+USD_PER_GBP = 1.50
 SOURCE_CURRENCY = "GBP"
 CAMPAIGN_CURRENCY = "USD"
 BUDGET_USD = 5_000
