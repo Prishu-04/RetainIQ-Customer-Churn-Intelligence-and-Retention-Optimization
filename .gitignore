@@ -1,1 +1,44 @@
-vnv
+# Python environments and caches
+.venv/
+venv/
+vnv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage*
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Local workbook, raw data and intermediate outputs
+/online_retail_II.xlsx
+/data/raw/*
+!/data/raw/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep
+
+# Credentials
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+secrets.*
+credentials.json
+*.pem
+*.key
+
+# Local and temporary files
+*.tmp
+*.log
+*.swp
+~$*
+*~
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
