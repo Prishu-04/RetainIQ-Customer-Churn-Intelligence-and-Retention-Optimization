@@ -52,10 +52,13 @@ def make_pipeline():
 
 
 def fit_fold(train, day):
+    day = pd.Timestamp(day)
+    dates = schedule(config.CUTOFF_DATES)
     check_snapshot(train)
-    if (not train.label_end.eq(train.cutoff_date + config.PREDICTION_HORIZON).all()
+    if (day not in dates[1:] or set(train.cutoff_date) != set(dates[dates < day])
+            or not train.label_end.eq(train.cutoff_date + config.PREDICTION_HORIZON).all()
             or not train.label_end.le(day).all() or set(train.churn) != {0, 1}):
-        raise ValueError("Require matured historical labels and both churn classes")
+        raise ValueError("Require scheduled cohorts, matured historical labels and both churn classes")
     with warnings.catch_warnings():
         warnings.simplefilter("error", ConvergenceWarning)
         pipeline = make_pipeline().fit(train[PREDICTORS], train.churn)
@@ -82,7 +85,10 @@ def run():
              config.FINAL_TEST_DIR / "features.parquet"]
     development, labels = map(pd.read_parquet, paths[:2])
     calendar = pd.read_csv(config.FOLD_CALENDAR_PATH, parse_dates=["cutoff_date"]).set_index("cutoff_date")
-    if (list(calendar.index) != list(dates) or set(development.cutoff_date) != set(dates[:-1])
+    if (list(calendar.index) != list(dates)
+            or calendar.role.tolist() != ["initial_train"] + ["validation"] * (len(dates) - 2) + ["final_test"]
+            or not pd.to_datetime(calendar.label_end).eq(calendar.index + config.PREDICTION_HORIZON).all()
+            or set(development.cutoff_date) != set(dates[:-1])
             or set(labels.cutoff_date) != set(dates[:-1])):
         raise ValueError("Phase 4 schedule mismatch")
     bundles, predictions, folds = {}, [], []
@@ -99,16 +105,19 @@ def run():
         predictions.append(score_fold(bundle, cohort))
         key = day.date().isoformat()
         bundles[key] = bundle
+        model = bundle["pipeline"].named_steps["logistic"]
+        names = bundle["pipeline"].named_steps["preprocess"].get_feature_names_out()
         folds.append(dict(cutoff=key, role=calendar.loc[day, "role"], training_rows=len(train),
                           training_cutoffs=sorted(train.cutoff_date.dt.strftime("%Y-%m-%d").unique()),
                           last_label_end=str(train.label_end.max().date()), scored=len(cohort),
-                          iterations=int(bundle["pipeline"].named_steps["logistic"].n_iter_[0])))
+                          iterations=int(model.n_iter_[0]), intercept=float(model.intercept_[0]),
+                          coefficients=dict(zip(names, model.coef_[0].tolist(), strict=True))))
     output = pd.concat(predictions, ignore_index=True).sort_values(KEY, ignore_index=True)
     if output.duplicated(KEY).any():
         raise ValueError("Duplicate prediction key")
     manifest = dict(workbook_sha256=json.loads(config.PROFILE_PATH.read_text())['sha256'],
                     inputs_sha256={p.relative_to(config.PROJECT_ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
-                                   for p in paths + [config.REPORTS_DIR / "feature_definitions.md"]},
+                                   for p in paths + [config.FOLD_CALENDAR_PATH, config.REPORTS_DIR / "feature_definitions.md"]},
                     folds=folds, predictors=PREDICTORS, currency=config.SOURCE_CURRENCY,
                     baseline="recency_days descending, increasing isotonic mapping with clipped endpoints",
                     model="L2 logistic regression, C=1, lbfgs, no class weighting", seed=config.RANDOM_SEED,
@@ -118,7 +127,7 @@ def run():
     output.to_parquet(config.PREDICTIONS_PATH, index=False)
     joblib.dump(bundles, config.MODEL_PATH, compress=3)
     config.MODEL_MANIFEST_PATH.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    print(pd.DataFrame(folds).to_string(index=False))
+    print(pd.DataFrame(folds).drop(columns=["coefficients", "intercept"]).to_string(index=False))
     print(f"Saved {len(output):,} label-free predictions to {config.PREDICTIONS_PATH}")
 
 

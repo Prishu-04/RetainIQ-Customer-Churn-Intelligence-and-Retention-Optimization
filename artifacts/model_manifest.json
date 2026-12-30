@@ -4,6 +4,7 @@
     "data/processed/backtest/features.parquet": "dd8e0389df324841e5e22c83a5b33f3e484e870b417c6b31be4355539c474521",
     "data/processed/backtest/labels.parquet": "9d3aae0202a9d5a3153ac31133ff1349ef9b0dfddadc6738ac284849418225de",
     "data/processed/backtest/final_test/features.parquet": "30501eff4009e442b474444da3bf1d14e7581427908ea0747acbf4b098b2f95a",
+    "reports/fold_calendar.csv": "9ce9d408abd17dbb3a74476ce2d7d09a295cbe0e2499fd282e4c71cbb4eb5992",
     "reports/feature_definitions.md": "c9541448def24b91af3c7b5d238af678b57a7a2429cd48359c8269815e187b93"
   },
   "folds": [
@@ -16,7 +17,27 @@
       ],
       "last_label_end": "2011-03-01",
       "scored": 4260,
-      "iterations": 35
+      "iterations": 35,
+      "intercept": 0.3631126812708346,
+      "coefficients": {
+        "numeric__recency_days": 0.05726649311962404,
+        "numeric__frequency": -1.2578789003288262,
+        "numeric__monetary_gbp": -0.03179864750161008,
+        "numeric__spend_90d_gbp": -0.19401349875695612,
+        "numeric__avg_order_value_gbp": -0.040701587975633606,
+        "numeric__tenure_days": 0.29115487393720574,
+        "numeric__avg_purchase_interval_days": -0.0902553748773221,
+        "numeric__unique_products": 0.012476526368072009,
+        "rate__cancellation_rate": -0.03395271491065126,
+        "flags__is_repeat": 0.04484639863953246,
+        "flags__is_wholesale": 0.5021640725690553,
+        "country__country_FRANCE": -0.6709824044843778,
+        "country__country_GERMANY": -0.2387638464742593,
+        "country__country_NETHERLANDS": 0.8301708725140793,
+        "country__country_SPAIN": -0.3438077985068934,
+        "country__country_UNITED KINGDOM": 0.5246694626450024,
+        "country__country_infrequent_sklearn": 0.13633150402709457
+      }
     },
     {
       "cutoff": "2011-06-01",
@@ -28,7 +49,35 @@
       ],
       "last_label_end": "2011-05-30",
       "scored": 4324,
-      "iterations": 48
+      "iterations": 48,
+      "intercept": 0.3359433819010343,
+      "coefficients": {
+        "numeric__recency_days": 0.15242355569255742,
+        "numeric__frequency": -1.1643334364079843,
+        "numeric__monetary_gbp": -0.07716080505880384,
+        "numeric__spend_90d_gbp": -0.11033376591173194,
+        "numeric__avg_order_value_gbp": -0.11446671272136223,
+        "numeric__tenure_days": 0.166287629121644,
+        "numeric__avg_purchase_interval_days": -0.03744616626472967,
+        "numeric__unique_products": -0.011293103733089038,
+        "rate__cancellation_rate": -0.013675938825678836,
+        "flags__is_repeat": 0.29152301218258797,
+        "flags__is_wholesale": 0.5272108154511831,
+        "country__country_AUSTRALIA": -0.049122154338351307,
+        "country__country_AUSTRIA": -0.10691661075466713,
+        "country__country_BELGIUM": -0.3134043334596407,
+        "country__country_CHANNEL ISLANDS": 0.21506729886727052,
+        "country__country_FRANCE": -0.5556638003968354,
+        "country__country_GERMANY": -0.32399954575335177,
+        "country__country_ITALY": 0.12993139421183914,
+        "country__country_NETHERLANDS": 0.8075513759550361,
+        "country__country_PORTUGAL": -0.5020392777903584,
+        "country__country_SPAIN": 0.040180823540631724,
+        "country__country_SWEDEN": 0.5733957191410121,
+        "country__country_SWITZERLAND": -0.05248122893260878,
+        "country__country_UNITED KINGDOM": 0.21896192167349143,
+        "country__country_infrequent_sklearn": 0.1611226756568124
+      }
     },
     {
       "cutoff": "2011-09-01",
@@ -41,7 +90,38 @@
       ],
       "last_label_end": "2011-08-30",
       "scored": 4324,
-      "iterations": 46
+      "iterations": 46,
+      "intercept": 0.44597744044874305,
+      "coefficients": {
+        "numeric__recency_days": 0.11746062834440239,
+        "numeric__frequency": -1.1228778149960874,
+        "numeric__monetary_gbp": -0.087480707196105,
+        "numeric__spend_90d_gbp": -0.20290167351740301,
+        "numeric__avg_order_value_gbp": -0.1118567139410699,
+        "numeric__tenure_days": 0.22403838111900887,
+        "numeric__avg_purchase_interval_days": -0.03541678157992452,
+        "numeric__unique_products": 0.00461097959954856,
+        "rate__cancellation_rate": -0.02508283165911892,
+        "flags__is_repeat": 0.1572295372542428,
+        "flags__is_wholesale": 0.5398029914363803,
+        "country__country_AUSTRALIA": 0.0007593872754968407,
+        "country__country_AUSTRIA": -0.10520265425153513,
+        "country__country_BELGIUM": -0.4534344044903905,
+        "country__country_CHANNEL ISLANDS": 0.31412961825090036,
+        "country__country_CYPRUS": 0.4518930617567202,
+        "country__country_DENMARK": 0.05536222087237724,
+        "country__country_FRANCE": -0.5306430569021608,
+        "country__country_GERMANY": -0.399953982849268,
+        "country__country_ITALY": 0.3687527662661174,
+        "country__country_JAPAN": -0.2854419905360817,
+        "country__country_NETHERLANDS": 0.7040718209107625,
+        "country__country_PORTUGAL": -0.3187830193482502,
+        "country__country_SPAIN": -0.22709864423253864,
+        "country__country_SWEDEN": 0.5392876623411391,
+        "country__country_SWITZERLAND": -0.04672576314609445,
+        "country__country_UNITED KINGDOM": 0.18283302977212382,
+        "country__country_infrequent_sklearn": 0.10687434367744336
+      }
     }
   ],
   "predictors": [

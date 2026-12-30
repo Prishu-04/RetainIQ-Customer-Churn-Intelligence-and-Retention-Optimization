@@ -37,7 +37,9 @@ December 2010 supplies initial training history. Each later fit includes all pre
 
 ## Reproduction and evaluation handoff
 
-Run `python train.py` in `src/`, then `python test_train.py` in `tests/` with `vnv` active. The [manifest](../artifacts/model_manifest.json) records input hashes, features, versions and training cutoffs. Tests verify training statistics, key coverage, baseline monotonicity, maturity, probability bounds, artifact replay and exact prediction reproduction with final label reads blocked.
+Run `python train.py` in `src/`, then `python test_train.py` in `tests/` with `vnv` active. The [manifest](../artifacts/model_manifest.json) records the fold calendar and other input hashes, features, versions and training cutoffs. Each fold includes the fitted intercept and named coefficients on the transformed feature scale. The sigmoid of the intercept plus the weighted sum of transformed inputs gives the probability of class 1. The three fits have 17, 25 and 28 coefficients because country categories are learned separately on each training history. Coefficients describe conditional associations and do not establish causal effects.
+
+Tests independently reconstruct the monotone baseline from churn rates weighted by the number of training rows at each recency. They also reconstruct logistic probabilities from the manifest and fitted preprocessing, verify training statistics and maturity, and replay the export with final outcome reads blocked. These checks establish prediction reproducibility. Discrimination and calibration remain unevaluated.
 
 - `artifacts/test_predictions.parquet` contains 12,908 unique `(cutoff_date, customer_id)` rows. `recency_days` is the raw baseline score. `baseline_probability` and `churn_probability` estimate class 1. `label_end`, `spend_90d_gbp`, `is_repeat` and `is_wholesale` support later checks. Amounts remain in GBP.
 - `artifacts/churn_model.joblib` stores a dictionary indexed by ISO cutoff. Each entry contains `pipeline`, `baseline` and `cutoff`. Load only trusted local artifacts using the recorded environment. Both binary outputs are Git-ignored.
