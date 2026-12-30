@@ -7,12 +7,12 @@ The [Phase 1 profile](initial_profile.json) identifies the immutable UCI workboo
 | Population | Lines | Signed GBP | Distinct known IDs |
 |---|---:|---:|---:|
 | Workbook | 1,067,371 | 19,287,250.568 | 5,942 |
-| Export copies removed | 22,523 | 377,488.450 | — |
+| Export copies removed | 22,523 | 377,488.450 | 622 |
 | Final ledger | 1,044,848 | 18,909,762.118 | 5,942 |
 | Of which anonymous | 235,287 | 2,566,093.080 | 0 |
 | Of which attributable | 809,561 | 16,343,669.038 | 5,942 |
 
-The [stage ledger](data_quality_report.csv) records the balance after each rule. The previous balance is the input to the next rule. The first applicable reason wins in this order — invalid quantity, invalid price, invalid timestamp, missing invoice, then repeated export. All four validity checks removed zero lines. No amounts were adjusted. Both the row residual and signed GBP residual are zero. The last row is a separate view for customer attribution and does not remove additional rows from the saved ledger.
+The [stage ledger](data_quality_report.csv) records the balance after each rule. The previous balance is the input to the next rule. The first applicable reason wins in this order — invalid quantity, invalid price, invalid timestamp, missing invoice, then repeated export. All four validity checks removed zero lines. All 622 IDs in the excluded copies also appear in the retained ledger. No amounts were adjusted. Both the row residual and signed GBP residual are zero. The last row is a separate view for customer attribution and does not remove additional rows from the saved ledger. The standalone validator reconstructs the report from the two saved Parquet files and checks every field against the CSV.
 
 ### Exact amounts and validity
 
@@ -40,7 +40,7 @@ Both sheets cover 2010-12-01 08:26 through 2010-12-09 20:01. They contain the sa
 
 These [classes](event_type_summary.csv) are mutually exclusive. A purchase line needs a numeric invoice, positive quantity and price, and a present stock code outside the exclusion list. Delivery (`POST`, `DOT`, `C2`, `C3`), manual entries (`M`), discounts (`D`), samples (`S`), accounting and fee codes (`BANK CHARGES`, `B`, `ADJUST`, `ADJUST2`, `AMAZONFEE`, `CRUK`) and test products (`TEST001`, `TEST002`) cannot establish buying activity on their own. The exclusion check ignores case. Paid gift vouchers count as purchases. An invoice qualifies if it has at least one purchase line. Anonymous purchases count only in the aggregate. There are 5,852 known IDs with a qualifying purchase anywhere in the ledger. This is a descriptive count, with no eligibility decision.
 
-A C prefix or negative quantity flags a cancellation once. Both occur on 19,164 lines. Another 3,393 negative quantities lack the prefix, which can indicate stock adjustments. One C-prefixed manual entry has positive quantity and contributes **+£373.570**. Its sign is preserved. All five negative prices describe bad-debt adjustments and fall in `other`. Zero-price lines cannot establish purchases. Overall signed revenue includes all three classes, so it differs from gross merchandise purchases.
+A C prefix or negative quantity flags a cancellation once. Both occur on 19,164 lines. All 3,393 negative quantities without a C prefix are anonymous and zero-priced. Descriptions such as “damages” suggest stock adjustments. These lines remain flagged under the assessment rule, contribute zero signed revenue and cannot establish customer returns. One C-prefixed manual entry has positive quantity and contributes **+£373.570**. Its sign is preserved. All five negative prices describe bad-debt adjustments and fall in `other`. Zero-price lines cannot establish purchases. Overall signed revenue includes all three classes, so it differs from gross merchandise purchases.
 
 The workbook does not reliably link a reversal to an original purchase. Keep every return, including unmatched and ambiguous ones, at its own timestamp. Do not backdate it, net it against an earlier invoice or retroactively remove a sale. A history restricted to times strictly before a cutoff therefore excludes later cancellations. Tests compare the pre-2011 ledger rebuilt from the historical input alone with the same period of the complete ledger.
 
@@ -48,7 +48,7 @@ The workbook does not reliably link a reversal to an original purchase. Keep eve
 
 The [distribution report](wholesale_diagnostics.csv) aggregates positive purchase lines by known ID. For each of gross spend and quantity, the upper 1% screen uses the observed higher order statistic at the 99th percentile, including ties. This makes the concentration visible without assuming spend is normally distributed. It does not establish business status.
 
-The middle observed gross spend was £860.410 and the maximum was £580,987.040. The 59 buyers at or above £28,882.440 accounted for 32.008% of gross known-customer purchases. The 59 buyers at or above 16,848 units accounted for 30.743% of that spend. These groups can overlap. Removing or clipping them could hide substantial value. No buyers were removed, capped or relabeled. These full-period summaries are descriptive only. They never enter the ledger as historical attributes. Any future learned threshold must use permitted training history alone.
+The two middle gross spends were £860.120 and £860.410. Their average gives a median of **£860.265**. The CSV's `p50_higher` records the upper observation, £860.410, using the same percentile convention as the tail screen. The maximum was £580,987.040. The 59 buyers at or above £28,882.440 accounted for 32.008% of gross known-customer purchases. The 59 buyers at or above 16,848 units accounted for 30.743% of that spend. These groups can overlap. Removing or clipping them could hide substantial value. No buyers were removed, capped or relabeled. These full-period summaries are descriptive only. They never enter the ledger as historical attributes. Any future learned threshold must use permitted training history alone.
 
 ### 4. Geography
 
