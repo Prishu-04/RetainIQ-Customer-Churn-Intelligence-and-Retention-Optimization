@@ -113,7 +113,8 @@ def lookup(plan, day, capacity):
     left, right = st.columns(2)
     ids = sorted(plan.customer_id.tolist())
     customer = left.selectbox("Customer ID", ids, key=f"customer_{day.date()}", placeholder="Search demo IDs")
-    policy = right.selectbox("Policy", list(NAMES), index=2, format_func=lambda k: f"{k} · {NAMES[k]}", key="policy")
+    st.session_state.setdefault('policy', 'C')
+    policy = right.selectbox("Policy", list(NAMES), format_func=lambda k: f"{k} · {NAMES[k]}", key="policy")
     if customer not in ids:
         st.info("Select a customer ID from this window.")
         return

@@ -19,7 +19,8 @@ from src.retention_policy import Campaign, evaluate_targets, money, select_targe
 def start():
     from streamlit.testing.v1 import AppTest
 
-    return AppTest.from_file(str(config.PROJECT_ROOT / "app/streamlit_app.py"), default_timeout=20).run()
+    app = AppTest.from_file(str(config.PROJECT_ROOT / "app/streamlit_app.py"), default_timeout=20).run()
+    return app.switch_page('views/simulator.py').run()
 
 
 def html(app, token):

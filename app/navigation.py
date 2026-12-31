@@ -22,4 +22,6 @@ def run():
         ui.brand()
         st.link_button('GitHub ↗', ui.REPO)
     ui.links(pages)
+    st.html(f'''<style>.st-key-routes a[href="{current.url_path}"] {{
+        color:var(--ri-accent);box-shadow:inset 0 -3px var(--ri-accent);font-weight:700}}</style>''')
     current.run()
