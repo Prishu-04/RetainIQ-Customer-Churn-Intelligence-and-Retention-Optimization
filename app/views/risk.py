@@ -12,11 +12,11 @@ def show():
     if len(data) != 3 or data.replicates.nunique() != 1 or not data.replicates.eq(10000).all():
         raise ValueError('Incomplete bootstrap')
     policy = data[data.policy == 'C'].iloc[0]
-    roi = 100 * policy.profit_usd / (policy.targeted * policy.cost_usd)
+    roi = 100 * policy.profit_usd / policy.cost_usd if policy.cost_usd else float('nan')
     ui.kpis(('Policy C simulated profit', f'${policy.profit_usd:,.2f}'),
-            ('Offers · cost', f'{policy.targeted:,} · ${policy.targeted*policy.cost_usd:,.2f}'),
+            ('Offers · campaign spend', f'{policy.targeted:,} · ${policy.cost_usd:,.2f}'),
             ('ROI', f'{roi:.2f}%'), ('95% interval', f'${policy.lower_95_usd:,.2f} to ${policy.upper_95_usd:,.2f}'),
-            ('Fixed-list break-even · 30% margin', f'{policy.fixed_break_even_product/30:.2%}'))
+            ('Fixed-list break-even · 30% margin', f'{policy.fixed_break_even_product/.30:.2%}'))
     st.caption('USD · 10,000 customer bootstrap resamples · offers reselected within each sample · 25% save rate · $5,000 cap. The interval excludes uncertainty in the causal intervention effect.')
     fig = go.Figure()
     for row in data.itertuples():

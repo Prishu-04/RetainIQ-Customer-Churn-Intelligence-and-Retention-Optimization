@@ -95,17 +95,17 @@ def test_simulator():
     for key,value in [('budget',5100),('cost',16),('margin',31),('save',26)]:
         app.slider(key=key).set_value(value).run()
         assert not app.error and not app.exception and len(app.get('plotly_chart')) == 3
-    app.selectbox[0].set_value('IQ-1425').run()
+    app.selectbox(key='customer_2011-09-01').set_value('IQ-1425').run()
     assert any('IQ-1425' in e.proto.body for e in app.get('html'))
-    app.button(key='reset_defaults').click().run()
+    app.button[0].click().run()
     assert [s.value for s in app.slider] == [5000,15,30,25]
     assert '$13,007.46' in next(e.proto.body for e in app.get('html') if 'class="policies"' in e.proto.body)
     app.slider(key='budget').set_value(0).run()
-    assert 'N/A' in next(e.value for e in app.info)
+    assert any('cannot fund' in e.proto.body for e in app.get('html'))
 
 
 def test_risk():
-    app = gate('risk', ['13,007.46','6,293.87','24,116.14','6.94%','10,000'], 1)
+    app = gate('risk', ['13,007.46','6,293.87','24,116.14','6.94%'], 1)
     assert len(app.get('download_button')) == 2
     app.selectbox[0].select_index(1).run()
     assert any('10,765.81' in e.proto.body for e in app.get('html'))
