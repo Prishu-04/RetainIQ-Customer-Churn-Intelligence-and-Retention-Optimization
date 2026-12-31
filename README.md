@@ -1,337 +1,159 @@
 # RetainIQ
-### Customer Churn Intelligence & Budget-Constrained Retention Optimization
 
-**AntBox Data Scientist Intern — KIIT 2028 Batch | Take-home assessment**
+RetainIQ estimates which retail customers will make no qualifying purchase in the next 90 days. It compares three ways to allocate a limited retention budget. The offline Python pipeline builds customer histories from UCI Online Retail II, evaluates predictions over time and exports a small Streamlit demo.
 
-> The project includes ingestion, reconciliation, exploratory analysis, customer snapshots, 90-day labels, expanding temporal folds, model evaluation, budget-constrained retention simulation and a local Streamlit dashboard. Public deployment is pending.
+**Delivery status** — [Public repository](https://github.com/Prishu-04/RetainIQ-Customer-Churn-Intelligence-and-Retention-Optimization) · [Assessment checklist](reports/assessment_checklist.md) · [Specification](specification.md) · [Architecture](architecture.md) · [Dashboard design](design_system.md). The dashboard runs locally. Public app access and submission remain unverified. The checklist records an open late-cancellation interpretation and an earlier workbook commit.
 
-## 1. Project description
+## Business recommendation
 
-An online retail business wants to protect revenue from customers likely to stop purchasing. Its retention budget is limited, and many likely churners may be low-value, one-time buyers. Missing a high-value repeat customer can be much more costly. RetainIQ will turn a messy transactional dataset into point-in-time customer profiles, estimate 90-day churn risk, and compare retention policies under a fixed budget to select customers by potential financial value.
+Use Policy C, expected net value, as the candidate for a controlled retention pilot under the $5,000 budget. On the September 2011 final test it selected 333 customers and produced **$13,007.46 simulated net profit**, $18,002.46 above the next-best policy. The largest risk is that the assumed 25% save rate overstates the true effect, so measure incremental profit against a randomized holdout before scaling.
 
-The objective is not merely high classification accuracy: it is a reproducible, statistically defensible decision pipeline that connects customer risk, spending, campaign costs and expected profitability. A simple heuristic that beats the ML model is a valid finding and must be reported honestly.
+## Install and run
 
-## 2. Official assessment summary
+Use Python 3.14 for the audited configuration. Run commands from the repository root. The direct dependency pins in [requirements.txt](requirements.txt) select a separate reference set for earlier Python versions. The Phase 10 audit covers Python 3.14 only.
 
-| Item | Requirement |
-|---|---|
-| Role | Data Scientist Intern |
-| Assessment | AntBox take-home assignment |
-| Deadline stated in email | Thursday, 31 December 2026, 12:00 PM IST |
-| Dataset | UCI Online Retail II |
-| Submission | One public GitHub repository and one public live application |
-| Submission form | https://forms.gle/ioXwBD5NCQT36EE78 — sign in with KIIT email |
-| Access | Both links must work without login; verify in an incognito window |
-| Rules | Python scripts/packages in `src/`, UI in `app/`, pinned dependencies; no notebook-only submissions |
-| AI assistance | Permitted, but the candidate owns and must defend every statistical decision |
-| Selection | Candidates clearing the assignment proceed to interview; no numerical passing score specified |
+```sh
+git clone https://github.com/Prishu-04/RetainIQ-Customer-Churn-Intelligence-and-Retention-Optimization.git
+cd RetainIQ-Customer-Churn-Intelligence-and-Retention-Optimization
+python -m venv .venv
+```
 
-The source is the three-page **AntBox_Data_Scientist_Assignment.pdf** and accompanying email dated 30 December 2026. Complete the mandatory items first; the stretch tasks are additional credit.
+Activate with `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` in Bash. Alternatively use `conda create -p ./vnv python=3.14 pip` followed by `conda activate ./vnv` instead of creating a venv. In an existing Windows `vnv`, `./vnv/python.exe` can replace `python` below.
 
-## 3. Assessment scope and marking
+To reproduce the exact Windows Python 3.14 dependencies, use `python -s -m pip install -r requirements.txt -c constraints-windows-py314.txt` for the install step. Other platforms use the direct pins below.
 
-| Part | Marks | Deliverables |
-|---|---:|---|
-| A — Cleaning and reconciliation | 20 | Handle five data traps; reconcile row counts and revenue; reproducible customer table |
-| B — Leakage-free backtesting | 20 | At least two chronological cutoffs, non-overlapping 90-day horizons, historical training, temporal leakage proof and unit test, active-customer definition |
-| C — Churn model vs baseline | 15 | Recency/RFM baseline, regularized logistic regression or gradient-boosted trees; out-of-time PR-AUC, ROC-AUC, Brier score and reliability chart |
-| D — Budget targeting | 15 | Three targeting policies, test-window net profit comparison, three-sentence business recommendation |
-| Stretch | 30 | Up to three optional items at up to 10 marks each |
-| **Total** | **100** | **70 core + 30 stretch** |
+```sh
+python -s -m pip install -r requirements.txt
+python -s -m pip check
+python -s -m streamlit run app/streamlit_app.py
+```
 
-The live app is a mandatory deliverable. The PDF does not allocate it a separate mark category.
+Open [localhost:8501](http://localhost:8501) and stop the server with Ctrl+C. The demo needs only the checked-in code, styles and files in `artifacts/demo/`. The optional uncertainty view uses `reports/uncertainty/`. Choose a window, change budget, cost, margin or save rate, then search a demo ID and switch policy to see risk, expected value and the targeting decision. Reset defaults to see the precomputed intervals. The app verifies file hashes and recalculates decisions without retraining.
 
-## 4. Dataset
+## Prepare the dataset and reproduce the analysis
 
-- Source: [UCI Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii).
-- Approximately one million online retail transaction lines, December 2009–December 2011.
-- Expected fields: Invoice, StockCode, Description, Quantity, InvoiceDate, Price, Customer ID, Country.
-- Check the actual workbook schema, sheet names, date coverage and license before ingestion; combine all relevant sheets without silently dropping rows.
-- Raw transactions do not directly contain churn labels. Construct the label for each eligible customer and cutoff from a complete subsequent 90-day observation window.
-- Keep the original data immutable; document how to obtain it. Do not commit unnecessarily large raw files or personal/customer-level identifiers beyond what is necessary for the public demo.
+1. Download Daqing Chen's [Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii) from UCI ([DOI](https://doi.org/10.24432/C5CG6D), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+2. Extract the original two-sheet workbook to `data/raw/online_retail_II.xlsx`. Preserve the sheet order, cell values and headers. The audited SHA-256 is `bcbe73b35f5b7babf197fb0cb983a11f5d9ff929078d4aa53d171b1f2df2e980`. Check it with `Get-FileHash data/raw/online_retail_II.xlsx` in PowerShell or `sha256sum data/raw/online_retail_II.xlsx` on Linux.
+3. Rebuild before running the full suite. The pipeline replaces generated reports, intermediate data, fitted models and demo exports. It stops on the first failing stage. Workbook parsing and the full tests can take several minutes.
 
-### Mandatory data traps
+```sh
+python -s src/pipeline.py
+python -s -m pytest -q -W error --tb=short
+```
 
-1. Missing customer IDs.
-2. Cancelled invoices (C-prefixed invoices or negative quantities; cancellations can occur weeks later).
-3. Extreme wholesale customers.
-4. Multiple countries.
-5. Strong Q4 purchasing seasonality.
+The [runner](src/pipeline.py) executes these same stages in order. Use the individual commands for troubleshooting.
 
-## 5. End-to-end workflow
+```sh
+python -s src/profile_data.py
+python -s src/data_cleaning.py
+python -s src/data_validation.py
+python -s src/feature_engineering.py
+python -s src/eda.py
+python -s src/backtesting.py
+python -s src/train.py
+python -s src/evaluate.py
+python -s src/retention_policy.py
+python -s src/export_demo.py
+python -s src/slice_audit.py
+python -s src/calibration.py
+python -s src/profit_uncertainty.py
+```
 
-1. Ingest and profile the transaction workbook.
-2. Clean and validate transactions with a row-count and signed-revenue ledger.
-3. Define eligible/active customers and construct a single row per customer per cutoff from historical information only.
-4. Construct future 90-day churn labels; train and evaluate on non-overlapping chronological folds.
-5. Compare a recency/RFM heuristic against one probabilistic ML model.
-6. Calculate out-of-time discrimination, probability accuracy and reliability.
-7. Compare heuristic, churn-only and expected-value targeting under identical campaign constraints.
-8. Precompute evaluation artifacts; expose a fast interactive dashboard and business recommendation.
-9. Validate leakage, budget constraints, reconciliation and reproducibility; publish the repository and app.
+The loader, label builder and baseline are imported by these stages. `python -s src/feature_engineering.py 2011-07-01` creates a separate custom snapshot after cleaning. The profile records ingestion time, so timestamps vary across runs. Narrative Markdown files describe the audited workbook and are maintained separately from generated tables and figures.
 
-## 6. Business assumptions
-
-Default campaign assumptions from the brief:
-
-| Parameter | Default |
-|---|---:|
-| Offer cost per customer | USD 15 |
-| Gross margin | 30% |
-| Save rate | 25% |
-| Expected customer spend | Last 90 days |
-| Example budget | Top 10% of customers or USD 5,000 per quarter |
-
-Expected net value = churn probability × save rate × gross margin × expected spend − offer cost.
-
-- Policy A: rank by days since last purchase, descending.
-- Policy B: rank by predicted churn probability, descending.
-- Policy C: rank by expected net value, descending; target only positive-value customers up to budget.
-- Report simulated net profit and ROI using held-out labels and documented business assumptions. Do not describe this simulation as observed causal uplift.
-- Use consistent currency units: the dataset uses GBP and the brief uses USD. Document a conversion or explicitly stated alternative assumption. Preserve source-currency reconciliation separately.
-
-## 7. Recommended technology stack
-
-| Layer | Proposed tools |
-|---|---|
-| Language | Python 3.14 (local Conda), Python 3.11 (reference) |
-| Ingestion | pandas, openpyxl |
-| Data processing | pandas, NumPy |
-| Machine learning | scikit-learn (regularized logistic regression as first choice) |
-| Metrics and statistics | scikit-learn, SciPy |
-| Visualization | Matplotlib, Seaborn or Plotly |
-| Artifact storage | CSV, JSON, Parquet (PyArrow), optional joblib |
-| Interface | Streamlit |
-| Testing | pytest |
-| Version control | Git, GitHub |
-| Deployment | Streamlit Community Cloud (alternatives: Hugging Face Spaces or Render) |
-| Optional | SHAP, additional calibration or statistical analysis tooling |
-
-This stack is a recommendation, not a requirement to use every library. A database, REST API, separate React frontend, deep learning and LLMs are unnecessary for the proposed implementation. Pin actual tested dependency versions.
-
-## 8. Proposed repository structure
+## Repository layout
 
 ```text
-RetainIQ/
-├── README.md
-├── architecture.md
-├── design_system.md
-├── specification.md
-├── requirements.txt
-├── .gitignore
-├── data/
-│   ├── README.md
-│   ├── raw/                         # Ignored; immutable source
-│   └── processed/                   # Reproducible intermediate files
-├── src/
-│   ├── __init__.py
-│   ├── config.py
-│   ├── data_loader.py
-│   ├── profile_data.py
-│   ├── data_cleaning.py
-│   ├── data_validation.py
-│   ├── feature_engineering.py
-│   ├── churn_labelling.py
-│   ├── backtesting.py
-│   ├── baseline.py
-│   ├── train.py
-│   ├── evaluate.py
-│   ├── retention_policy.py
-│   └── pipeline.py
-├── notebooks/
-│   └── exploratory_analysis.ipynb   # Optional exploration, not pipeline
-├── app/
-│   └── streamlit_app.py
-├── tests/
-│   ├── test_cleaning.py
-│   ├── test_ingestion.py
-│   ├── test_initialization.py
-│   ├── test_reconciliation.py
-│   ├── test_leakage.py
-│   ├── test_backtesting.py
-│   └── test_retention_policy.py
-├── artifacts/
-│   ├── test_predictions.parquet
-│   ├── evaluation_metrics.json
-│   └── churn_model.joblib           # Optional for offline reproducibility
-└── reports/
-    ├── initial_profile.json
-    ├── initial_profile.md
-    ├── data_quality_report.csv
-    ├── backtest_results.csv
-    ├── policy_comparison.csv
-    ├── business_recommendation.md
-    └── figures/
+app/                         Streamlit entry point and style.css
+.streamlit/config.toml       Local app configuration
+src/                         Batch stages above, config.py, data_loader.py,
+                             churn_labelling.py and baseline.py
+tests/                       Pytest suites for the pipeline and dashboard
+data/raw/                    Original workbook, local only
+data/processed/              Ledger, exclusions and customer_features.parquet
+  backtest/                  Development features and labels
+    final_test/              Separate September features and labels
+artifacts/                   Model manifest and evaluation metrics
+  demo/                      scores.parquet, outcomes.parquet, manifest.json
+  churn_model.joblib         Local fitted pipelines
+  test_predictions.parquet   Local predictions for all evaluated windows
+reports/                     Reconciliation, fold, model and campaign evidence
+  figures/                   Core plots
+  eda/                       Exploratory tables and plots
+  slice_audit/               S5 segment comparisons
+  calibration/               S1 probability experiments
+  uncertainty/               S3 intervals and break-even grids
+notebooks/                   Empty placeholder, no execution dependency
+requirements.txt             Version-specific pins
+constraints-windows-py314.txt  Resolved Windows Python 3.14 packages
 ```
 
-See [architecture.md](architecture.md) for module responsibilities and data flow, [specification.md](specification.md) for acceptance criteria, and [design_system.md](design_system.md) for dashboard requirements.
+## Data reconciliation
 
-## 9. Local development
+The workbook covers 2009-12-01 through 2011-12-09. Signed revenue is quantity × price, accumulated in integer thousandths of GBP. The two sheets repeat the same December 2010 events. Pair matching occurrences across sheets using all eight source fields and retain within-sheet multiplicities.
 
-Phase 0 initializes the directories and packages, configuration and environment tests. The tree above includes planned files for later phases. Use the existing `vnv` Conda environment from the repository root. On a fresh clone only, create it with `conda create --prefix ./vnv python=3.14.0 pip`.
+| Stage | Lines | Signed GBP |
+|---|---:|---:|
+| Original workbook | 1,067,371 | 19,287,250.568 |
+| Cross-sheet copies removed | 22,523 | 377,488.450 |
+| Reconciled ledger | 1,044,848 | 18,909,762.118 |
+| Anonymous portion retained in ledger | 235,287 | 2,566,093.080 |
+| Known-ID portion | 809,561 | 16,343,669.038 |
 
-```powershell
-conda activate ./vnv
-python -s -m pip install --no-user -r requirements.txt
-python -s -m pip check
-python tests/test_initialization.py
-```
+Anonymous events remain in financial totals. Only identified customers enter snapshots. C-prefixed invoices and negative quantities are flagged at the event date. A qualifying purchase needs a numeric invoice, positive quantity and price and an eligible merchandise code. Later cancellations never rewrite earlier history. The customer spending proxy includes signed merchandise returns and can be negative.
 
-On Windows, `.\vnv\python.exe` also works directly without activation. Use `-s` to exclude packages from the user profile. The requirements file selects pins by Python version and preserves the Python 3.11 reference pins. See [data setup](data/README.md) for the workbook location. Review `src/config.py` for paths, seed, provisional dates and campaign defaults.
+**Late cancellations (B4).** The brief refers to excluding the original order if it is later cancelled. This pipeline keeps the sale visible as of the cutoff. The workbook lacks a reliable link to the original order, and deleting past purchases using later events would leak future information. Tests establish that changing future cancellations leaves earlier features unchanged. Literal compliance with the original-order exclusion remains open.
 
-Use `snake_case` for Python modules, functions, variables, columns and generated filenames, `PascalCase` for classes and `UPPER_SNAKE_CASE` for constants. Name tests `test_*.py`, directories `*_DIR` in configuration and file paths `*_PATH`. Use ISO dates, explicit currency suffixes for monetary settings and fractions for rates.
+The wholesale flag uses the pre-December 2010 99th percentile of qualifying identified invoice units (2,276, including ties). Bulk buyers remain eligible. Country follows the latest qualifying purchase with `UNKNOWN` retained. In the only complete Q4, 2010, monthly signed revenue averaged 63.72% above January–September. Partial quarters are identified separately.
 
-### Phase 1 workbook profile
+[Source profile](reports/initial_profile.md) · [Reconciliation](reports/data_quality.md) · [EDA](reports/eda/README.md) · [Feature definitions](reports/feature_definitions.md)
 
-With the supplied workbook in `data/raw/` and `vnv` active, run each file directly from its directory. The loader prints sheet counts. The profiler loads the workbook independently, so the loader run is optional.
+## Temporal evaluation
 
-```powershell
-Set-Location src
-python data_loader.py
-python profile_data.py
-Set-Location ../tests
-python test_initialization.py
-python test_ingestion.py
-Set-Location ..
-```
+A known customer with a qualifying purchase in the previous 365 days is active, including single-order buyers. Features use events strictly before the cutoff. Churn means no qualifying purchase in `[cutoff, cutoff + 90 days)`. All 17,147 customer-cutoff rows are unique by that key. Each training label must mature by the scoring date. September outcomes are stored separately.
 
-`src.data_loader.load_transactions()` combines all source rows in memory and records the sheet and Excel row number. The profiling command writes the [aggregate JSON report](reports/initial_profile.json). See the [findings and counting conventions](reports/initial_profile.md). The ingestion timestamp changes on each run. Workbook integration tests skip when the local file is absent.
+| Cutoff | Exclusive end | Role | Eligible | Training rows |
+|---|---|---|---:|---:|
+| 2010-12-01 | 2011-03-01 | Initial training | 4,239 | 0 |
+| 2011-03-01 | 2011-05-30 | Validation | 4,260 | 4,239 |
+| 2011-06-01 | 2011-08-30 | Validation | 4,324 | 8,499 |
+| 2011-09-01 | 2011-11-30 | Final test | 4,324 | 12,823 |
 
-### Phase 2 cleaning and reconciliation
+The baseline ranks by days since purchase and fits an increasing isotonic probability mapping on training rows for Brier and reliability. The L2 logistic model fits median imputation, inverse hyperbolic sine transformation, scaling and country encoding within each historical fold. It uses purchase history, spending, returns, cadence and segment indicators. PR-AUC is average precision. Higher ranking scores and lower Brier are preferable.
 
-Use the original workbook matching the Phase 1 hash. From the repository root with `vnv` active, run each file directly in its directory.
+| 2011 window | Churn | Method | PR-AUC | ROC-AUC | Brier |
+|---|---:|---|---:|---:|---:|
+| March | 63.12% | Recency | 0.7817 | 0.7138 | 0.2169 |
+| March | 63.12% | Logistic | 0.8225 | 0.7753 | 0.1787 |
+| June | 63.37% | Recency | 0.8166 | 0.7458 | 0.1979 |
+| June | 63.37% | Logistic | 0.8520 | 0.7909 | 0.1732 |
+| September | 50.46% | Recency | 0.6802 | 0.7080 | 0.2480 |
+| September | 50.46% | Logistic | 0.7385 | 0.7566 | 0.2144 |
 
-```powershell
-Set-Location src
-python data_cleaning.py
-python data_validation.py
-Set-Location ../tests
-python test_reconciliation.py
-Set-Location ..
-```
+The logistic model improved all three metrics in each evaluated window. It still predicted 62.15% average September inactivity against 50.46% observed. Treat the probabilities cautiously when buying patterns shift.
 
-The [cleaning decisions and results](reports/data_quality.md) explain the [reconciliation](reports/data_quality_report.csv) and monthly chart. Keep both Parquet files in `data/processed/` local. Amounts in `unit_price_mills` and `line_mills` are integer thousandths of GBP. The final ledger retains anonymous lines. The last report row is a separate known-ID view.
+[Fold calendar](reports/fold_calendar.csv) · [Leakage checks](reports/leakage_tests.md) · [Training](reports/model_development.md) · [Evaluation](reports/model_evaluation.md) · [Reliability chart](reports/figures/reliability.png)
 
-### Phase 3 exploratory analysis and customer features
+## Campaign results
 
-After generating the Phase 2 ledger, run these scripts directly with `vnv` active from the project root.
+The default $5,000 cap funds 333 offers at $15, leaving $5 unused in each reported campaign. Convert prior 90-day net merchandise spend at an illustrative $1.50 per GBP. A ranks longest inactivity first. B ranks highest predicted inactivity first. C ranks positive `predicted risk × 25% save rate × 30% gross margin × spend in USD − $15`. Customer ID breaks ties. Selection precedes outcome access.
 
-```powershell
-Set-Location src
-python feature_engineering.py
-python eda.py
-Set-Location ../tests
-python test_features.py
-Set-Location ..
-```
+For simulation, replace predicted risk with the observed inactivity indicator for each selected customer and sum the resulting net amounts. ROI divides simulated net profit by expenditure and is undefined at zero spend.
 
-See the [EDA and figures](reports/eda/README.md), [feature definitions](reports/feature_definitions.md) and [cutoff counts](reports/snapshot_summary.csv). Customer rows stay local in `data/processed/customer_features.parquet`. For a single custom snapshot, run `python feature_engineering.py 2011-07-01` inside `src/`. Date-specific outputs go to `data/processed/` without replacing the configured exports.
+| 2011 window | A profit / ROI | B profit / ROI | C profit / ROI |
+|---|---:|---:|---:|
+| March | −$4,995.00 / −100% | −$5,173.80 / −103.58% | $9,611.80 / 192.43% |
+| June | −$4,995.00 / −100% | −$4,981.59 / −99.73% | $10,765.81 / 215.53% |
+| September | −$4,995.00 / −100% | −$4,996.43 / −100.03% | $13,007.46 / 260.41% |
 
-### Phase 4 churn labels and temporal folds
+A and B concentrate offers on customers with little recent spend. Returns can push simulated losses above offer costs. September C's predicted profit was $18,148.30, compared with $13,007.46 using observed inactivity. [Policy calculations](reports/policy_comparison.md) · [Every campaign](reports/policy_comparison.csv) · [Recommendation](reports/business_recommendation.md)
 
-After Phase 3, run the following from the project root with `vnv` active. `backtesting.py` calls the label builder and checks each snapshot against pre-cutoff history before writing the split files.
+## Completed stretch objectives
 
-```powershell
-Set-Location src
-python backtesting.py
-Set-Location ../tests
-python test_backtesting.py
-Set-Location ..
-```
+- **[S5 · Customer slices](reports/slice_audit/README.md)** compares wholesale and retail, single and repeat, and geographic groups. Repeat buyers accounted for 285 September C offers and $11,066.60 simulated profit.
+- **[S1 · Calibration](reports/calibration/README.md)** compares Platt and isotonic maps using separate chronological calibration cohorts. June Brier selected the uncalibrated variant. September ECE was 0.1081 raw, 0.1107 Platt and 0.1138 isotonic. This experiment reserves June for calibration and therefore has a shorter base training history than the primary September model.
+- **[S3 · Profit uncertainty](reports/uncertainty/README.md)** uses 10,000 paired customer resamples per window and reapplies the budget and rankings. September C's 95% interval was $6,293.87–$24,116.14. At 30% margin the fixed list breaks even around a 6.94% save rate. The heatmaps also show how reselection changes campaign size.
 
-See the [fold calendar](reports/fold_calendar.csv), [development prevalence](reports/churn_prevalence.csv) and [temporal rules and leakage tests](reports/leakage_tests.md). Use `validation_folds()` for development. Final outcomes remain separate under `data/processed/backtest/final_test/`.
+## Limitations
 
-### Phase 5 recency baseline and logistic regression
-
-With the verified Phase 4 files present and `vnv` active, run from the project root.
-
-```powershell
-Set-Location src
-python train.py
-Set-Location ../tests
-python test_train.py
-Set-Location ..
-```
-
-See [model decisions](reports/model_development.md) and the [run manifest](artifacts/model_manifest.json). The local `artifacts/test_predictions.parquet` contains both validation dates and the final test date. The outcomes stay in the Phase 4 label files.
-
-### Phase 6 model evaluation
-
-With the Phase 4 labels and frozen Phase 5 predictions present, run from the project root with `vnv` active.
-
-```powershell
-Set-Location src
-python evaluate.py
-Set-Location ../tests
-python test_evaluate.py
-Set-Location ..
-```
-
-See the [window-wise comparison and figures](reports/model_evaluation.md), [metrics CSV](reports/backtest_results.csv), [reliability bins](reports/reliability_bins.csv) and [JSON results](artifacts/evaluation_metrics.json). Evaluation reads the final test outcomes for reporting. It leaves the fitted models and label-free policy inputs unchanged.
-
-### Phase 7 budget-constrained retention
-
-Run from the project root with `vnv` active after Phase 6. The campaign report uses the Phase 4 labels, Phase 5 predictions and the input hashes in `artifacts/evaluation_metrics.json`. If predictions or labels have changed, regenerate Phase 6 results first.
-
-```powershell
-Set-Location src
-python retention_policy.py
-Set-Location ../tests
-python test_retention_policy.py
-Set-Location ..
-```
-
-The [policy comparison](reports/policy_comparison.md) explains the simulated profits, signed spending and fixed planning rate of US$1.50 per £1. See the [results CSV](reports/policy_comparison.csv) and [three-sentence recommendation](reports/business_recommendation.md). Outcomes enter the simulation only after targeting is complete.
-
-## 10. Live application
-
-### Phase 8 Streamlit dashboard
-
-From the project root, with `vnv` active and the pinned dependencies installed, run `streamlit run app/streamlit_app.py`. Open [the local dashboard](http://127.0.0.1:8501). Keep `scores.parquet`, `outcomes.parquet` and `manifest.json` together in `artifacts/demo/`. The app verifies scores against the export manifest before ranking and checks outcomes after selection. It does not load the workbook, model or full feature tables.
-
-The final test is selected initially. Switch to either validation window to compare campaigns. Adjust budget, offer cost, gross margin or save rate and use **Reset defaults** to restore the brief's inputs. Search by `IQ-` customer code and switch policies to see the actual decision, rank or reason for exclusion. The recommendation compares the three simulated results with skipping the campaign.
-
-The offline export uses stable demo codes within this dataset, ordered by original ID to preserve tie-breaking. The raw IDs and lookup mapping are excluded. These files are pseudonymized and still contain customer-level values. They derive from [Online Retail II](https://doi.org/10.24432/C5CG6D) by Daqing Chen, UCI, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-
-To refresh the demo after rebuilding the offline inputs through Phase 6 and verify it against Phase 7, run these commands with `vnv` active.
-
-```powershell
-Set-Location src
-python export_demo.py
-Set-Location ../tests
-python test_dashboard.py
-Set-Location ..
-```
-
-For Streamlit Community Cloud, use `app/streamlit_app.py` on the branch containing `.streamlit/config.toml`, `app/style.css`, the `src` package and all three `artifacts/demo` files. Select Python 3.11 for the reference pins and use the root `requirements.txt`. Verify unauthenticated access in a private browser window. The default final-test Policy C card should show 333 customers, $4,995 spent and $13,007.46 simulated profit. Changing settings repeatedly on the same historical window is exploratory. The resulting maximum is an optimistic estimate of future performance.
-
-## 11. Optional stretch scope
-
-All six options are eligible for up to 10 marks each (maximum 30 total):
-- Calibration with Platt scaling or isotonic regression on an out-of-time fold, including ECE before/after.
-- Retained-customer spend model with wholesale-skew handling and prediction intervals.
-- Bootstrap 95% profit confidence intervals for each policy plus save-rate × margin break-even heatmap.
-- PSI and KS drift checks across time windows, especially Q4 vs other periods.
-- Slice audit: wholesale vs retail, single vs repeat, UK vs international.
-- Global and individual-customer SHAP explanations.
-
-Suggested first choices: slice audit, calibration and bootstrap/heatmap, only after the full core works.
-
-## 12. Results and submission checklist
-
-- [ ] Row-count and revenue reconciliation; all five traps documented.
-- [ ] Customer-level dataset rebuilt reproducibly.
-- [ ] Chronological non-overlapping 90-day windows and unit-tested leakage prevention.
-- [ ] Active-customer rule, churn label and model selection justified.
-- [x] Baseline and model results across **every** test window, including required metrics and reliability chart.
-- [x] All three policies evaluated under the same budget and assumptions.
-- [x] Three-sentence recommendation: policy, financial value, biggest risk.
-- [ ] Public app, required sliders, policy comparison and customer lookup.
-- [ ] Pinned dependencies, executable scripts, README and clean-clone validation.
-- [ ] Report limitations and incomplete work honestly.
-- [ ] Verify both public links in incognito and submit before the official deadline.
-
-**Repository URL:** to be added after creation.  
-**Live application URL:** to be added after deployment.  
-**Results:** to be added after experiments; no fabricated numbers.
-
+Inactivity can be seasonal or temporary. Missing IDs limit representativeness, and customers can recur across windows. A single final period provides limited evidence about future demand. Prior spend, the exchange rate, margin and intervention effectiveness are assumptions. The bootstrap conditions on those assumptions and frozen predictions. Repeated slider exploration on historical outcomes can overstate future performance. Only an experiment can establish incremental retention value.

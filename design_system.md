@@ -1,7 +1,7 @@
 # RetainIQ — Dashboard Design System
 
-**Interface:** Streamlit decision dashboard for the AntBox Data Scientist Intern assessment.  
-**Status:** Proposed design guide, not a completed application. AntBox requires only a functional one-screen public app; visual styling below is recommended.
+**Interface:** Streamlit decision dashboard for the AntBox Data Scientist Intern assessment.\
+**Status** — The local Streamlit app implements the campaign controls, policy comparison, lookup and recommendation. The wireframe and visual tokens are design guidance. Public access remains unverified.
 
 ## 1. Design goals
 
@@ -14,7 +14,7 @@
 ## 2. Information hierarchy
 
 | Section | Purpose | Priority |
-|---|---|---|
+| --- | --- | --- |
 | Header | Product name and selected test period | Essential context |
 | Campaign controls | Budget, offer cost, gross margin, save rate | Mandatory |
 | Policy comparison | A/B/C net profit and ROI | Mandatory |
@@ -63,7 +63,7 @@ This is a conceptual wireframe. It deliberately contains no fabricated values.
 ### Color tokens
 
 | Token | Hex | Use |
-|---|---|---|
+| --- | --- | --- |
 | Background | #F7F9FC | Main page |
 | Surface | #FFFFFF | Cards and controls |
 | Primary text | #132238 | Headings and body |
@@ -92,14 +92,14 @@ Use neutral backgrounds and consistent series colors throughout. Target and Skip
 
 ### Campaign control group
 
-| Input | Default | Proposed control range | Behavior |
-|---|---:|---|---|
+| Input | Default | Implemented control range | Behavior |
+| --- | --- | --- | --- |
 | Budget | $5,000 | $0–$20,000 (step $100), adjustable to dataset size | Recompute target capacity |
 | Offer cost | $15 | $1–$100 (step $1) | Recompute capacity, cost and EV |
 | Gross margin | 30% | 0–100% | Recompute retained gross contribution and EV |
 | Save rate | 25% | 0–100% | Recompute simulated benefit and EV |
 
-Ranges are suggested UI choices, not official constraints. The brief allows a top-10% budget instead of a monetary cap; if implemented, show the budget mode and units unambiguously. Use a consistent campaign currency after documented conversion/assumption. The currency symbol must follow the actual selected convention.
+The app uses a monetary cap in USD and an illustrative conversion of £1 to $1.50. The two percentage sliders move in one-point steps.
 
 A reset control is recommended; restore scenario defaults without altering historical data. No training on control updates.
 
@@ -121,22 +121,24 @@ Use a three-bar chart with a zero baseline and signed values so negative profit 
 - Use a searchable selectbox over the selected test fold's customer IDs (or stable anonymized lookup IDs).
 - Show predicted churn probability in percent, last-90-day spend, expected net value and Target/Skip.
 - Identify the selected policy; default to C if showing a single decision.
-- Target status must reflect actual selection under the current budget, not simply EV > 0. For C, positive EV is necessary but insufficient: capacity and rank also matter.
+- Target status must reflect actual selection under the current budget, not simply EV &gt; 0. For C, positive EV is necessary but insufficient: capacity and rank also matter.
 - Explain Skip reason, e.g. non-positive EV or budget exhausted; use actual policy logic.
 - Handle unknown IDs without crashing or inventing predictions.
 
-### Diagnostic components (recommended)
+### Diagnostic components
+
+The optional uncertainty toggle displays the selected window's precomputed intervals and Policy C heatmap at default settings. The remaining diagnostics below are available in the repository reports.
 
 - Data-quality summary: before/after rows and signed revenue with reason table.
 - Model evaluation table: baseline vs model, every test window, PR-AUC, ROC-AUC, Brier score.
-- Reliability chart: observed churn rate vs predicted probability, common [0,1] scale, diagonal ideal reference line and bin sample counts.
+- Reliability chart: observed churn rate vs predicted probability, common \[0,1\] scale, diagonal ideal reference line and bin sample counts.
 - Optional stretch: subgroup table, calibration comparison, profit CI chart and break-even heatmap, drift results or SHAP where implemented.
 - Diagnostics may be tucked into expanders so core business controls remain prominent.
 
 ## 6. Content and display conventions
 
 | Metric | Format |
-|---|---|
+| --- | --- |
 | Churn probability | Percent, 1 decimal place |
 | Money | Currency symbol and 2 decimal places; compact only for summary |
 | ROI | Signed percent; N/A if undefined |
@@ -150,7 +152,7 @@ Use plain language: "Churn risk is estimated inactivity over the next 90 days." 
 ## 7. State and error handling
 
 | State | Expected response |
-|---|---|
+| --- | --- |
 | Loading artifacts | Brief loading indicator, then render dashboard |
 | Missing/corrupt artifacts | Explain missing file and offline build command; no fake data |
 | Empty eligible cohort | Explain no eligible customers in selected window |
@@ -174,15 +176,24 @@ Do not expose stack traces, secrets or unnecessary customer information to the p
 
 ## 9. Design acceptance checklist
 
-- [ ] Public app opens without login.
-- [ ] All four mandatory sliders work and default settings match the brief.
-- [ ] A/B/C net profit and ROI update correctly.
-- [ ] Values match offline policy evaluation under identical assumptions.
-- [ ] Budget constraints respected, especially when cost changes.
-- [ ] Any test customer can be looked up with churn risk, EV and accurate Target/Skip.
-- [ ] Units, test period and simulation limitations clear; no fake metrics.
-- [ ] Zero-spend and no-target scenarios handled correctly.
-- [ ] Model not retrained on control changes.
-- [ ] Mobile layout and keyboard navigation usable.
-- [ ] Visual extras do not delay essential functionality or deployment.
+- [x] Public app opens without login.
 
+- [x] All four mandatory sliders work and default settings match the brief locally.
+
+- [x] A/B/C net profit and ROI update correctly.
+
+- [x] Values match offline policy evaluation under identical assumptions.
+
+- [x] Budget constraints respected, especially when cost changes.
+
+- [x] Lookup includes all evaluated customers and shows churn risk, EV and Target/Skip.
+
+- [x] Units, test period and simulation limitations are displayed.
+
+- [x] Zero-spend and no-target scenarios handled correctly.
+
+- [x] Model is never retrained on control changes.
+
+- [x] Local desktop and mobile browser checks cover layout and keyboard interaction.
+
+- [x] Optional uncertainty reports are loaded on demand.

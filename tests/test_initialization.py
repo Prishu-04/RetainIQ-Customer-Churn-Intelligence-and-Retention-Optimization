@@ -62,10 +62,10 @@ def test_pinned_dependencies_import():
         assert package not in active, f"Duplicate active pin for {package}"
         active.add(package)
         assert str(requirement.specifier) == f"=={version(package)}"
-        import_module("sklearn" if package == "scikit-learn" else package)
+        import_module({"scikit-learn": "sklearn", "pillow": "PIL"}.get(package, package))
     required = {
         "joblib", "matplotlib", "numpy", "openpyxl", "packaging", "pandas",
-        "pyarrow", "pytest", "scikit-learn", "scipy", "seaborn", "streamlit",
+        "pillow", "pyarrow", "pytest", "scikit-learn", "scipy", "seaborn", "streamlit",
     }
     assert not required - active, f"Missing pins for {sorted(required - active)}"
 

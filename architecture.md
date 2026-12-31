@@ -1,6 +1,6 @@
 # RetainIQ — System Architecture
 
-Status: proposed implementation architecture for the AntBox Data Scientist Intern assessment. The PDF is authoritative; module names and implementation choices below are recommendations.
+The batch pipeline and local dashboard are implemented. Section 7 shows the intended public deployment. See the [assessment checklist](reports/assessment_checklist.md) for verification status.
 
 ## 1. Architectural goals
 
@@ -32,9 +32,10 @@ flowchart TD
     K --> L[Predictions and metrics]
     L --> M[Retention policy engine]
     M --> N[Profit and ROI reports]
-    L --> O[Streamlit dashboard]
+    L --> X[Demo export with separate scores and outcomes]
+    X --> O[Streamlit dashboard]
     M --> O
-    O --> P[Public deployment]
+    O -.-> P[Public deployment pending verification]
 ```
 
 The label branch sees bounded future observations for supervision/evaluation only. No label, future purchase or future cancellation information enters the feature branch.
@@ -54,8 +55,11 @@ The label branch sees bounded future observations for supervision/evaluation onl
 | train | Training snapshots only | Fit preprocessing and selected model | Fitted model pipeline |
 | evaluate | Held-out labels and predictions | Required metrics, reliability chart, per-window reporting | Metrics/artifacts |
 | retention_policy | Held-out customer features and probabilities + assumptions | Rank and select A/B/C, evaluate simulated outcomes | Target decisions, profit, ROI |
-| pipeline | Config | Run batch steps deterministically | Versioned output bundle |
-| app | Precomputed outputs | User controls, policy comparison and customer lookup | Live dashboard |
+| profile_data / eda | Workbook or ledger | Profile source and describe seasonal and customer patterns | Profile JSON, tables and charts |
+| export_demo | Verified predictions and labels | Preserve ranking order with surrogate IDs | Scores, outcomes and hash manifest |
+| slice_audit / calibration / profit_uncertainty | Historical folds and verified outputs | Compare segments, calibration and campaign uncertainty | Three report directories |
+| pipeline | Local workbook and config | Execute batch scripts in order and stop on failure | Rebuilt local outputs and reports |
+| app | Precomputed demo and optional uncertainty outputs | Controls, policy comparison and customer lookup | Local Streamlit dashboard |
 
 ## 4. Data layers and contracts
 
@@ -74,20 +78,20 @@ Primary key: (cutoff_date, customer_id). For each eligible customer, materialize
 One row per eligible customer and cutoff, with binary churn indicator and label_end. Suggested label: no qualifying purchase in [cutoff, cutoff + 90 days). Never create a label for a cutoff lacking 90 days of observed transactions. The customer population is determined before looking at the horizon.
 
 ### Prediction and serving layer
-One row per test customer per fold. Suggested artifact fields:
+One row per evaluated customer per fold. The offline predictions and separate labels use the following fields.
 
 | Field | Type/meaning |
 |---|---|
 | cutoff_date, label_end | ISO dates |
 | customer_id | Stable lookup ID (public-demo surrogate if appropriate) |
 | recency_days | Numeric baseline rank |
-| spend_90d | Historical spend in documented campaign currency |
+| spend_90d_gbp | Historical net merchandise spend converted at campaign calculation time |
 | baseline_probability | Train-derived risk probability |
 | churn_probability | Model probability in [0,1] |
-| actual_churn | Held-out outcome, evaluation only |
+| churn | Held-out outcome in the separate labels or demo outcomes file |
 | segment flags | Optional slice diagnostics |
 
-Separate ranking inputs from held-out outcomes. The saved prediction table may hold outcomes for simulation, but ranking functions must not consume them. Store metadata/manifest with dataset hash, feature definitions, fold list, model name, seeds and currency assumption.
+`select_targets` rejects outcome columns. The app reads `scores.parquet` before selection and `outcomes.parquet` afterwards. The demo omits baseline probabilities and segment flags. The source profile, feature definitions, model manifest and campaign configuration document provenance.
 
 ## 5. Temporal architecture
 
@@ -96,22 +100,22 @@ Adopt half-open intervals:
 - Label horizon: cutoff <= event_time < cutoff + 90 days.
 - Rolling spend: cutoff - 90 days <= event_time < cutoff.
 
-Illustrative schedule, subject to actual dataset coverage:
+Verified schedule through the last observed transaction on 2011-12-09:
 
 | Cutoff | Label end (exclusive) | Role |
 |---|---|---|
 | 2010-12-01 | 2011-03-01 | Initial training snapshot |
-| 2011-03-01 | 2011-05-30 | Additional historical snapshot / first test where configured |
+| 2011-03-01 | 2011-05-30 | First out-of-time validation |
 | 2011-06-01 | 2011-08-30 | Out-of-time validation |
 | 2011-09-01 | 2011-11-30 | Final test |
 
-Choose at least two chronological cutoffs with non-overlapping horizons. For each evaluated fold, all training-label end dates must be at or before its cutoff. Use expanding windows if practical; additional historical cutoffs are allowed when fully observed, non-overlapping and consistent with eligibility. The illustrated schedule permits multiple out-of-time evaluations if the first training snapshot is viable.
+Each expanding fold uses all earlier snapshots whose labels have matured. Every feature snapshot is rebuilt from truncated history and compared exactly before export. Active customers have a known ID and a qualifying purchase in the preceding 365 days, including single-order buyers.
 
-If calibration or model tuning is performed, fit on the earlier training snapshots and select/calibrate on a distinct historical validation fold, then leave the final test untouched. Report every evaluated time window, including less successful ones.
+The [calibration experiment](reports/calibration/README.md) reserves March for fitting maps evaluated in June. For September it trains the experimental base model through March and fits maps on June. September labels are excluded from fitting and selection. The primary September model trains through June.
 
 ### Cancellation handling and leakage
 
-A purchase before cutoff and cancellation after cutoff must not be resolved retrospectively in the pre-cutoff snapshot. Future cancellation status/amount is not an available feature; the original purchase is represented only according to information known at cutoff. Preserve both dated events in the ledger and match returns only using information available by the applicable as-of point. Define the policy for unmatched returns and ambiguous links. The brief's late-cancellation wording can be clarified with AntBox if necessary; never use hindsight to modify prior features.
+The workbook lacks reliable reversal links. Every cancellation remains at its event timestamp, including ambiguous or unmatched returns. Later cancellations never revise earlier features or purchases.
 
 Test the following by design:
 1. Recompute a snapshot after adding/changing records at or after its cutoff (including late cancellations); historical features and membership remain identical.

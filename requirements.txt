@@ -3,6 +3,7 @@ openpyxl==3.1.5
 seaborn==0.13.2
 
 # Python 3.11 reference environment
+pillow==11.3.0; python_version < '3.14'
 packaging==25.0; python_version < '3.14'
 numpy==2.2.6; python_version < '3.14'
 pandas==2.3.3; python_version < '3.14'
@@ -15,6 +16,7 @@ streamlit==1.51.0; python_version < '3.14'
 pytest==8.4.2; python_version < '3.14'
 
 # Local Python 3.14 Conda environment
+pillow==13.0.0; python_version >= '3.14'
 packaging==26.3; python_version >= '3.14'
 numpy==2.5.3; python_version >= '3.14'
 pandas==3.0.6; python_version >= '3.14'

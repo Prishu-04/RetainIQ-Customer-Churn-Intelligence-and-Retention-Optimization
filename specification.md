@@ -1,7 +1,7 @@
 # RetainIQ — Project Specification
 
 **Assessment:** AntBox Data Scientist Intern, KIIT 2028 batch  
-**Status:** Requirements and proposed acceptance criteria; not a completed implementation.
+**Status** — This document preserves the assessment requirements and proposed acceptance criteria. The [final checklist](reports/assessment_checklist.md) records measured evidence and outstanding delivery requirements.
 
 ## 1. Purpose and scope
 
@@ -73,9 +73,11 @@ Recommended visual evidence: monthly revenue, transaction counts, missing-ID imp
 | B1 | At least two chronological cutoff dates | Fold calendar with dates and customer counts |
 | B2 | Predict the next 90 days | Complete half-open label intervals for every evaluated fold |
 | B3 | No random customer split or overlapping label horizons | Chronological training/test folds; assertions on horizon separation |
-| B4 | No future cancellation leakage | Preserve event timestamps; future cancellation changes must not alter historical features |
+| B4 | Late cancellations | The brief excludes an order placed before cutoff but cancelled later from pre-cutoff features. See the open interpretation below. |
 | B5 | Document and unit-test zero leakage | As-of invariant test plus feature provenance, fit boundary and fold checks |
 | B6 | Define active customers | Rule with rationale, eligibility counts and treatment of new/single vs repeat customers |
+
+**B4 interpretation remains open.** The implementation uses the sale as observed at the cutoff and excludes later knowledge of its cancellation. The workbook has no reliable original-order link for reversals. Removing a sale based on a later reversal would use future data to change historical features. The invariance tests verify the implemented rule. They cannot certify literal exclusion of the original sale.
 
 Train on historical snapshots with matured labels only. Fit preprocessing, learned thresholds, model and optional calibration using only permitted earlier data. For each cutoff, calculate features strictly before it; use subsequent transactions solely for labels. Report all evaluated windows and ensure no right-censoring.
 
