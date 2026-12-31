@@ -226,6 +226,14 @@ def main():
     elif not plan.target_C.any():
         st.info("Policy C skips everyone because no expected value is positive. ROI is N/A with no spend.")
     comparison(results)
+    from app import ui
+    display = results.set_index('policy').loc[list(NAMES)]
+    for col, (field, label, unit) in zip(st.columns(3), [
+        ('roi_pct','Return on investment','Percent'), ('targeted','Customers targeted','Customers'),
+        ('expenditure_usd','Budget utilized','USD')]):
+        with col:
+            ui.bars(display.index, display[field].fillna(0), label, unit, policies=True)
+    st.caption('Signed simulated profit is shown above. These charts show ROI, offer count and spend for the same campaign scenario. ROI is N/A when spend is zero.')
     left, right = st.columns(2)
     with left.container(key="chart"):
         profit_chart(results)
@@ -242,8 +250,11 @@ def main():
                  "Returns can make net spend negative and losses can exceed offer costs. The exchange rate is illustrative.")
         st.markdown("Derived from Daqing Chen, [Online Retail II](https://doi.org/10.24432/C5CG6D), UCI, "
                     "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Customer IDs are demo codes.")
-    report_picker()
-    uncertainty(day, campaign, results)
+    with st.expander('Historical reports and uncertainty · migrated to dedicated pages'):
+        report_picker()
+        uncertainty(day, campaign, results)
+    if st.button('Open Profit & Risk Analysis', key='simulator_to_risk'):
+        st.switch_page('views/risk.py')
 
 
 if __name__ == "__main__":

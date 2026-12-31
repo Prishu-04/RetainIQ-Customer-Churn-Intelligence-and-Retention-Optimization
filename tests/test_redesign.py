@@ -63,6 +63,47 @@ def test_visualization():
             assert not app.error and not app.exception
 
 
+def test_model():
+    app = gate('model', ['0.7385','0.7566','0.2144','62.15%','2011-08-30'], 7)
+    for index, metric in enumerate(['0.7385','0.8520','0.8225']):
+        app.selectbox[0].select_index(index).run()
+        assert not app.error and not app.exception and len(app.get('plotly_chart')) == 7
+        assert any(metric in e.proto.body for e in app.get('html'))
+
+
+def test_slices():
+    app = gate('slices', ['Wholesale','Retail','0.638324'], 3)
+    for day in range(3):
+        app.selectbox[0].select_index(day).run()
+        for i in range(3):
+            app.selectbox[1].select_index(i).run()
+            assert not app.error and not app.exception
+            if day == 0 and i == 2:
+                assert any('Unknown' in e.proto.body and '<td>N/A</td>' in e.proto.body for e in app.get('html'))
+
+
+def test_calibration():
+    app = gate('calibration', ['0.1081 / 0.2145','0.1138','13,170.64','Phase 5'], 3)
+    app.selectbox[0].select_index(1).run()
+    assert not app.error and any('0.0292' in e.proto.body for e in app.get('html'))
+
+
+def test_simulator():
+    app = visit(start(), 'simulator')
+    assert [s.value for s in app.slider] == [5000,15,30,25]
+    assert len(app.get('plotly_chart')) == 3
+    for key,value in [('budget',5100),('cost',16),('margin',31),('save',26)]:
+        app.slider(key=key).set_value(value).run()
+        assert not app.error and not app.exception and len(app.get('plotly_chart')) == 3
+    app.selectbox[0].set_value('IQ-1425').run()
+    assert any('IQ-1425' in e.proto.body for e in app.get('html'))
+    app.button(key='reset_defaults').click().run()
+    assert [s.value for s in app.slider] == [5000,15,30,25]
+    assert '$13,007.46' in next(e.proto.body for e in app.get('html') if 'class="policies"' in e.proto.body)
+    app.slider(key='budget').set_value(0).run()
+    assert 'N/A' in next(e.value for e in app.info)
+
+
 def test_routes():
     app = start()
     assert any('Customer Intelligence Overview' in item.proto.body for item in app.get('html'))

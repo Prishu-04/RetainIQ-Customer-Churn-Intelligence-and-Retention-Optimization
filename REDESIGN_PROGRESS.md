@@ -1,5 +1,17 @@
 # RetainIQ 2.0 verification log
 
+## 9A · Slices — pass
+
+Slice route and page tests. `-k slices` passed all nine cutoff and segment combinations, including N/A ranking for September unknown country. Each group shares the original policy budget.
+
+## 9B · Calibration — pass
+
+`app/views/calibration.py`, shared reliability and tests. `-k calibration` passed. Compared all matched methods in June and September, showed 80 bins and matched default policy simulations. Simulator explicitly uses separate Phase 5 probability scores. No refit.
+
+## 8 · Model Performance — pass
+
+`app/ui.py`, model route and tests. `-k 'model or visualization'` passed 2. Checked seven plots and all three cutoffs. Interactive ranking curves use verified demo scores joined with labels for evaluation only. Reliability uses exported bins. No tuning.
+
 ## 7 · Exploration — pass
 
 `python app/build_chart_data.py` wrote 188 anonymous RFM cells covering 4,324 eligible buyers to `reports/eda/rfm_counts.csv`. `app/explore.py`, visualization route and page tests. `-k visualization` passed with date, spend and country filters and all four sections. RFM and geography describe September only.

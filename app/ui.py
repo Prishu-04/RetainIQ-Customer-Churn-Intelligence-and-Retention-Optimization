@@ -124,6 +124,25 @@ def source(path):
     st.markdown(f'[Methodology and source report ↗]({REPO}/blob/main/reports/{path})')
 
 
+def reliability(bins, key, distribution=False):
+    figure = go.Figure()
+    figure.add_scatter(x=[0,1], y=[0,1], name='Ideal', line=dict(dash='dot', color=colors()['muted']))
+    hist = go.Figure()
+    for i, (method, group) in enumerate(bins.groupby(key, sort=False)):
+        nonempty = group[group.customers > 0]
+        color = palette()[i+1]
+        figure.add_scatter(x=nonempty.mean_predicted, y=nonempty.observed, name=method,
+                           customdata=nonempty.customers, mode='lines+markers', line_color=color,
+                           hovertemplate='%{x:.1%} predicted · %{y:.1%} observed<br>%{customdata} customers')
+        hist.add_bar(x=group.lower+.05, y=group.customers, name=method, marker_color=color)
+    figure.update_xaxes(range=[0,1], tickformat='.0%')
+    figure.update_yaxes(range=[0,1], tickformat='.0%')
+    plot(figure, 'Reliability · populated bins', 'Mean prediction', 'Observed churn', 390)
+    if distribution:
+        hist.update_xaxes(tickformat='.0%')
+        plot(hist, 'Probability distribution', 'Bin midpoint · width 10 pp', 'Customers', 390)
+
+
 def render(view):
     try:
         with st.spinner('Loading verified results…'):
