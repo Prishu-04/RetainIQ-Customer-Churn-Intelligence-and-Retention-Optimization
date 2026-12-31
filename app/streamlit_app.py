@@ -4,7 +4,6 @@ import hashlib
 import json
 import sys
 from decimal import Decimal, ROUND_HALF_UP
-from inspect import signature
 from math import isfinite
 from io import BytesIO
 from pathlib import Path
@@ -16,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from app.reports import chart, report_picker
 from src import config
 from src.retention_policy import CENT, Campaign, evaluate_targets, money, select_targets
 
@@ -182,10 +182,6 @@ def uncertainty(day, campaign, results):
         threshold = float(rows.at['C', 'fixed_break_even_product']) / float(campaign.margin)
         if not isfinite(threshold) or threshold <= 0:
             raise ValueError('Invalid break-even rate')
-        image = (folder / f'heatmap_{day.date()}.png').read_bytes()
-        from PIL import Image
-        with Image.open(BytesIO(image)) as png:
-            png.verify()
     except (OSError, ValueError, KeyError, TypeError, ArithmeticError, SyntaxError):
         st.caption('Optional uncertainty report unavailable. The main results are still available.')
         return
@@ -195,9 +191,9 @@ def uncertainty(day, campaign, results):
                'These intervals assume a 25% save rate and exclude uncertainty in the intervention effect.')
     st.write(f'At 30% margin, the original Policy C list breaks even at a {threshold:.2%} save rate. '
              'Reselecting customers can reduce the number of paid offers as assumptions change.')
-    # The older Streamlit reference pin predates the alt keyword.
-    alt = 'Policy C simulated profit as save rate and margin change, with fixed and reselected customers.'
-    st.image(image, width='stretch', **({'alt': alt} if 'alt' in signature(st.image).parameters else {}))
+    chart('uncertainty/intervals.png', 'Default campaign profit and 95% intervals across all three windows')
+    chart(f'uncertainty/heatmap_{day.date()}.png',
+          'Policy C simulated profit as save rate and margin change, with fixed and reselected customers.')
 
 
 def main():
@@ -248,6 +244,7 @@ def main():
                  "Returns can make net spend negative and losses can exceed offer costs. The exchange rate is illustrative.")
         st.markdown("Derived from Daqing Chen, [Online Retail II](https://doi.org/10.24432/C5CG6D), UCI, "
                     "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Customer IDs are demo codes.")
+    report_picker()
     uncertainty(day, campaign, results)
 
 

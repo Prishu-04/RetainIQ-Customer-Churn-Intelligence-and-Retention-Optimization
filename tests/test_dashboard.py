@@ -204,6 +204,41 @@ def test_invalid_optional_report_preserves_dashboard(monkeypatch, tmp_path, fiel
     assert 'unavailable' in app.caption[-1].value and not app.text
 
 
+def test_optional_reports_leave_campaign_and_lookup_intact():
+    app = start()
+    assert not app.dataframe and not app.get('image')
+    app.slider(key='budget').set_value(5100).run()
+    app.selectbox[1].set_value('IQ-1425').run()
+    baseline = html(app, 'policies'), html(app, 'facts')
+    assert 'Target · IQ-1425' in baseline[1]
+    for choice, charts, expected in [('Model Performance', 3, '0.7385'),
+                                     ('Data Quality', 1, '18,909,762.118'),
+                                     ('Customer Slice Audit', 2, None),
+                                     ('Probability Calibration', 1, '0.1138')]:
+        app.selectbox(key='report').set_value(choice).run()
+        assert (html(app, 'policies'), html(app, 'facts')) == baseline
+        assert len(app.get('image') or app.get('imgs')) == charts
+        if expected:
+            assert expected in app.dataframe[0].value.values
+    app.button[0].click().run()
+    app.toggle(key='uncertainty').set_value(True).run()
+    assert len(app.get('image') or app.get('imgs')) == 3
+    assert '13,007.46' in html(app, 'policies')
+
+
+def test_missing_report_or_invalid_chart_leaves_simulator_available(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, 'REPORTS_DIR', tmp_path)
+    app = start()
+    baseline = html(app, 'policies')
+    (tmp_path / 'slice_audit').mkdir()
+    (tmp_path / 'slice_audit/slice_profit.png').write_bytes(b'not an image')
+    (tmp_path / 'data_quality_report.csv').write_text('invalid\n1\n')
+    for choice in app.selectbox(key='report').options:
+        app.selectbox(key='report').set_value(choice).run()
+        assert html(app, 'policies') == baseline
+        assert 'unavailable' in app.caption[-1].value
+
+
 def test_minimal_deployment_data():
     scores = pd.read_parquet(config.DEMO_DIR / "scores.parquet")
     labels = pd.read_parquet(config.DEMO_DIR / "outcomes.parquet")
