@@ -4,7 +4,7 @@
 
 Keep `app/streamlit_app.py` as the Community Cloud entry point. Use native Streamlit page routes in `app/views/`, `app/ui.py` for shared display and theme primitives, `app/navigation.py` for session navigation, and read-only aggregate reports. Keep selection and evaluation in `src/retention_policy.py`. The [redesign log](REDESIGN_PROGRESS.md) distinguishes local gates from public checks.
 
-The live Community Cloud app is still the existing [public Streamlit dashboard](https://retainiqcustomer.streamlit.app/). The nine-page redesign in this checkout runs locally and has not been published. See [REDESIGN_PROGRESS.md](REDESIGN_PROGRESS.md) for current verification.
+The [public Streamlit dashboard](https://retainiqcustomer.streamlit.app/) was observed serving the nine-page redesign in an anonymous browser. No push or deployment command was issued in this session; GitHub `main` matched the local redesign when this was observed. See [REDESIGN_PROGRESS.md](REDESIGN_PROGRESS.md) for the evidence and attribution limit.
 
 ## 1. Architectural goals
 
@@ -146,7 +146,7 @@ Expected value per customer = p(churn) × s × m × spend_90d − c.
 
 ## 7. Deployment architecture
 
-The deployed app predates the redesign. The local nine-page app uses `app/streamlit_app.py` with routes in `app/views/`, shared navigation in `app/navigation.py`, and display utilities in `app/ui.py`. `app/simulator.py` retains the verified engine. It reads checked-in demo Parquet and aggregate reports without fitting models. Historical diagnostics are independent of live controls. Plotly figures are rebuilt from cached aggregate tables; PNG evidence remains available where only a verified static plot exists. Publication and cloud verification are pending separate authorization.
+The Streamlit Community Cloud app at the public URL rendered all nine redesigned routes without login. It uses `app/streamlit_app.py`, route scripts in `app/views/`, shared navigation in `app/navigation.py`, and display utilities in `app/ui.py`. `app/simulator.py` retains the verified engine. It reads demo Parquet and aggregate reports without fitting models. Historical diagnostics are independent of live controls. Plotly figures use cached aggregate tables; verified PNG evidence remains for charts without source curves. The redesign became visible publicly without a push or deploy command from this session, so the external trigger is unknown.
 
 ```mermaid
 flowchart LR

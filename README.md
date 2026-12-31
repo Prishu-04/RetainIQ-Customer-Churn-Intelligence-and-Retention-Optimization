@@ -1,6 +1,6 @@
 # RetainIQ
 
-The [2.0 redesign log](REDESIGN_PROGRESS.md) tracks a nine-page redesign being verified locally. It has not been published. The live link below still opens the existing deployed app.
+The [2.0 redesign log](REDESIGN_PROGRESS.md) records local and anonymous public checks. The redesigned routes are currently visible on the live link below. They appeared publicly while `main` matched this checkout; the publication trigger was not verified.
 
 RetainIQ estimates which retail customers will make no qualifying purchase in the next 90 days. It compares three ways to allocate a limited retention budget. The offline Python pipeline builds customer histories from UCI Online Retail II, evaluates predictions over time and exports a small Streamlit demo.
 
@@ -38,7 +38,7 @@ Open [localhost:8501](http://localhost:8501) and stop the server with Ctrl+C. Th
 
 Use **Model Performance** for baseline and logistic metrics, temporal evaluation and ROC, precision-recall and reliability curves. **Data Quality** audits row and source-currency revenue reconciliation. **Data Visualization** explores monthly activity, RFM, geography and seasonal segments. **Customer Slice Audit** and **Probability Calibration** show their historical comparisons. Historical reports remain fixed when simulator sliders change.
 
-The **Profit & Risk Analysis** page shows the 10,000-resample intervals for all three windows, default sensitivity cells and the fixed-list versus reselected-list assumptions. This local redesign is deployment-ready only after the full regression gate; do not treat it as the current public app until separately published and verified. The Community Cloud entry point remains `app/streamlit_app.py`.
+The **Profit & Risk Analysis** page shows the 10,000-resample intervals for all three windows, default sensitivity cells and the fixed-list versus reselected-list assumptions. The public route rendered in a signed-out browser after the full regression gate. The Community Cloud entry point is `app/streamlit_app.py`.
 
 ## Prepare the dataset and reproduce the analysis
 

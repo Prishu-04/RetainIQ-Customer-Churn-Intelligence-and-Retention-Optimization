@@ -5,11 +5,11 @@
 Use persistent top navigation in [route order](REDESIGN_PROGRESS.md), a shared period selector for comparable cohorts and a session theme selector. Use responsive KPI grids, plain language, accessible controls, searchable tables and Plotly figures. Keep the policy comparison and lookup together. Distinguish historical defaults from editable scenarios and provide a useful empty state for missing evidence. The simulator guidance below carries forward to its own page.
 
 **Interface:** Streamlit decision dashboard for the AntBox Data Scientist Intern assessment.\
-**Status** — The [existing deployed Streamlit app](https://retainiqcustomer.streamlit.app/) opened without login and retains its previously verified campaign controls, policy comparison, lookup and recommendation. The nine-page redesign is local and has not been deployed. Its gates are recorded in [REDESIGN_PROGRESS.md](REDESIGN_PROGRESS.md).
+**Status** — The [public Streamlit app](https://retainiqcustomer.streamlit.app/) opened without login and rendered all nine redesigned routes. Its campaign controls, policy comparison and IQ-1425 lookup were checked again. Verification and publication attribution are recorded in [REDESIGN_PROGRESS.md](REDESIGN_PROGRESS.md).
 
 ## 2.0 implementation
 
-The local redesign uses `app/ui.py` with theme tokens and shared KPI, insight, table, Plotly and validation components. `app/design.css` uses project-owned classes and Streamlit container keys. The same token palette feeds charts and custom HTML. Streamlit's native base remains light; the session theme overrides app surfaces and controls, so browser chrome and some native popup rendering remain platform-dependent. Navigation wraps at narrow widths; all nine links remain available.
+The redesign uses `app/ui.py` with theme tokens and shared KPI, insight, table, Plotly and validation components. `app/design.css` uses project-owned classes and Streamlit container keys. The same token palette feeds charts and custom HTML. Streamlit's native base remains light; the session theme overrides app surfaces and controls, so browser chrome and some native popup rendering remain platform-dependent. Navigation wraps at narrow widths; all nine links remain available.
 
 ## 1. Design goals
 
