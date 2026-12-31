@@ -51,6 +51,18 @@ def test_quality():
     assert app.get('download_button') and not app.error
 
 
+def test_visualization():
+    app = gate('visualization', ['Data Visualization'], 4)
+    app.select_slider[0].set_value(('2010-01','2010-12')).run()
+    assert not app.error and not app.exception
+    for option in app.radio[0].options[1:]:
+        app.radio[0].set_value(option).run()
+        assert not app.exception and not app.error and len(app.get('plotly_chart')) >= 2
+        if app.multiselect:
+            app.multiselect[0].select(app.multiselect[0].options[0]).run()
+            assert not app.error and not app.exception
+
+
 def test_routes():
     app = start()
     assert any('Customer Intelligence Overview' in item.proto.body for item in app.get('html'))

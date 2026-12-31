@@ -1,5 +1,13 @@
 # RetainIQ 2.0 verification log
 
+## 7 · Exploration — pass
+
+`python app/build_chart_data.py` wrote 188 anonymous RFM cells covering 4,324 eligible buyers to `reports/eda/rfm_counts.csv`. `app/explore.py`, visualization route and page tests. `-k visualization` passed with date, spend and country filters and all four sections. RFM and geography describe September only.
+
+## 6 · Data Quality — pass
+
+`app/views/quality.py`, page tests. `-k quality` passed 1 with live reconciliation, empty filter and filtered recovery. Chrome download on `/quality` returned `data_quality_report.csv` containing 18909762.118. Key uniqueness is labeled offline evidence, not reconstructed from aggregate counts.
+
 ## 5 · Data Cleaning — pass
 
 `app/views/cleaning.py` and page tests. `-k cleaning` passed 1. Checked source, retained, duplicate, anonymous and cancellation counts, threshold, multi-country IDs, Q4 treatment and two downloads. All values use the profile and aggregate reports. No ingestion run.
