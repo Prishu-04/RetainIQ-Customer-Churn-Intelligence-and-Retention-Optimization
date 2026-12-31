@@ -12,6 +12,23 @@ Slice route and page tests. `-k slices` passed all nine cutoff and segment combi
 
 `app/simulator.py`, page tests. `-k 'simulator or risk'` passed two gates: all four controls, reset, lookup, windows, and zero budget; preserved September $13,007.46 / 260.41%. Added ROI, targets and spend charts. Kept uncertainty behind a migration expander pending final full-suite signoff. Documented Policy B below −100% as negative signed spend (not corrected), and Phase 5 probabilities as distinct from calibration variants.
 
+## 11 · Profit & Risk Analysis — pass
+
+`app/views/risk.py`, page tests. `-k risk` passed. Checked interval inputs, three policies, resample count, September 6.94% break-even, June interval, both sensitivity views and CSVs. Browser rendered the interactive charts at desktop, tablet and mobile widths. Fixed ROI denominator and percentage conversion found by visual/data verification. Static interval estimates remain distinct from sensitivity calculations.
+
+## 12 · Final regression and deployment readiness — in progress
+
+- [x] Nine dedicated routes, default Overview, active route, persistent theme and settings.
+- [x] Existing offline simulator and precomputed analyses retained; no model fit or source pipeline change.
+- [x] All nine routes rendered in Chrome at 1440, 768 and 390 px in light and dark; no page errors or horizontal overflow.
+- [x] Screenshots saved outside the repo at `%TEMP%/opencode/riq-qa/redesign-{width}-{route}.png` and `redesign-dark-{route}.png`.
+- [x] Campaign controls and lookup, all windows, policy results, report filters and downloads have targeted tests.
+- [ ] Full test suite and final numerical checks.
+- [ ] Deployment configuration and clean local entry point review.
+- [ ] Final documentation and exact limitations.
+
+Do not push, publish, redeploy or submit without authorization. Existing deployed app remains unchanged.
+
 ## 8 · Model Performance — pass
 
 `app/ui.py`, model route and tests. `-k 'model or visualization'` passed 2. Checked seven plots and all three cutoffs. Interactive ranking curves use verified demo scores joined with labels for evaluation only. Reliability uses exported bins. No tuning.

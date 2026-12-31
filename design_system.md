@@ -5,7 +5,11 @@
 Use persistent top navigation in [route order](REDESIGN_PROGRESS.md), a shared period selector for comparable cohorts and a session theme selector. Use responsive KPI grids, plain language, accessible controls, searchable tables and Plotly figures. Keep the policy comparison and lookup together. Distinguish historical defaults from editable scenarios and provide a useful empty state for missing evidence. The simulator guidance below carries forward to its own page.
 
 **Interface:** Streamlit decision dashboard for the AntBox Data Scientist Intern assessment.\
-**Status** — The [public Streamlit app](https://retainiqcustomer.streamlit.app/) opened without login. Its campaign controls, policy comparison, lookup and recommendation were verified in a signed-out browser. The wireframe and visual tokens are design guidance.
+**Status** — The [existing deployed Streamlit app](https://retainiqcustomer.streamlit.app/) opened without login and retains its previously verified campaign controls, policy comparison, lookup and recommendation. The nine-page redesign is local and has not been deployed. Its gates are recorded in [REDESIGN_PROGRESS.md](REDESIGN_PROGRESS.md).
+
+## 2.0 implementation
+
+The local redesign uses `app/ui.py` with theme tokens and shared KPI, insight, table, Plotly and validation components. `app/design.css` uses project-owned classes and Streamlit container keys. The same token palette feeds charts and custom HTML. Streamlit's native base remains light; the session theme overrides app surfaces and controls, so browser chrome and some native popup rendering remain platform-dependent. Navigation wraps at narrow widths; all nine links remain available.
 
 ## 1. Design goals
 
@@ -131,7 +135,7 @@ Use a three-bar chart with a zero baseline and signed values so negative profit 
 
 ### Diagnostic components
 
-The **Analysis reports** selector sits below the simulator and starts empty. It loads one historical report on demand. The separate uncertainty toggle displays the selected window's intervals and Policy C heatmap alongside the all-window profit interval chart at default settings.
+The redesign moves historical reports to dedicated routes. Model and data quality use cached CSV reports; historical slice and calibration pages remain separate from live controls. Profit & Risk Analysis shows exported bootstrap intervals and sensitivity. The simulator temporarily keeps legacy optional-report controls in an expander while the full-suite migration check runs.
 
 - Data-quality summary: before/after rows and signed revenue with reason table.
 - Model evaluation table: baseline vs model, every test window, PR-AUC, ROC-AUC, Brier score.

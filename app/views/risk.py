@@ -19,12 +19,14 @@ def show():
             ('Fixed-list break-even · 30% margin', f'{policy.fixed_break_even_product/.30:.2%}'))
     st.caption('USD · 10,000 customer bootstrap resamples · offers reselected within each sample · 25% save rate · $5,000 cap. The interval excludes uncertainty in the causal intervention effect.')
     fig = go.Figure()
+    policy_colors = {'A':ui.colors()['muted'],'B':ui.colors()['accent'],'C':ui.colors()['teal']}
     for row in data.itertuples():
+        color = policy_colors[row.policy]
         fig.add_trace(go.Scatter(x=[row.lower_95_usd,row.upper_95_usd],y=[row.policy]*2,mode='lines',
-            line=dict(width=8),name='Policy '+row.policy,showlegend=False,
+            line=dict(width=8,color=color),name='Policy '+row.policy,showlegend=False,
             hovertemplate='Policy '+row.policy+' · $%{x:,.2f}<extra></extra>'))
         fig.add_trace(go.Scatter(x=[row.profit_usd],y=[row.policy],mode='markers',name='Policy '+row.policy,
-            marker=dict(size=12),customdata=[[row.lower_95_usd,row.upper_95_usd,row.replicates]],
+            marker=dict(size=12,color=color),customdata=[[row.lower_95_usd,row.upper_95_usd,row.replicates]],
             hovertemplate='Profit $%{x:,.2f}<br>95%: $%{customdata[0]:,.2f}–$%{customdata[1]:,.2f}<br>%{customdata[2]:,} resamples<extra></extra>'))
     fig.add_vline(x=0,line_dash='dash',line_color=ui.colors()['bad'])
     ui.plot(fig,'95% simulated-profit intervals','USD','Policy',390)

@@ -4,7 +4,7 @@
 
 Keep `app/streamlit_app.py` as the Community Cloud entry point. Use native Streamlit page routes in `app/views/`, `app/ui.py` for shared display and theme primitives, `app/navigation.py` for session navigation, and read-only aggregate reports. Keep selection and evaluation in `src/retention_policy.py`. The [redesign log](REDESIGN_PROGRESS.md) distinguishes local gates from public checks.
 
-The batch pipeline feeds a [public Streamlit dashboard](https://retainiqcustomer.streamlit.app/). Anonymous access and the campaign simulator were verified. See the [assessment checklist](reports/assessment_checklist.md) for verification scope.
+The live Community Cloud app is still the existing [public Streamlit dashboard](https://retainiqcustomer.streamlit.app/). The nine-page redesign in this checkout runs locally and has not been published. See [REDESIGN_PROGRESS.md](REDESIGN_PROGRESS.md) for current verification.
 
 ## 1. Architectural goals
 
@@ -146,7 +146,7 @@ Expected value per customer = p(churn) × s × m × spend_90d − c.
 
 ## 7. Deployment architecture
 
-The [hosted app](https://retainiqcustomer.streamlit.app/) runs `app/streamlit_app.py`. `app/reports.py` loads the selected report from checked-in CSV and PNG files. Report failures leave the simulator usable. Historical charts are independent of live controls. The uncertainty toggle requires default campaign settings and selects the heatmap by cutoff.
+The deployed app predates the redesign. The local nine-page app uses `app/streamlit_app.py` with routes in `app/views/`, shared navigation in `app/navigation.py`, and display utilities in `app/ui.py`. `app/simulator.py` retains the verified engine. It reads checked-in demo Parquet and aggregate reports without fitting models. Historical diagnostics are independent of live controls. Plotly figures are rebuilt from cached aggregate tables; PNG evidence remains available where only a verified static plot exists. Publication and cloud verification are pending separate authorization.
 
 ```mermaid
 flowchart LR

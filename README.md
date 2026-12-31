@@ -1,6 +1,6 @@
 # RetainIQ
 
-The [2.0 redesign log](REDESIGN_PROGRESS.md) tracks a local nine-page revision and its verification. Publication requires separate authorization.
+The [2.0 redesign log](REDESIGN_PROGRESS.md) tracks a nine-page redesign being verified locally. It has not been published. The live link below still opens the existing deployed app.
 
 RetainIQ estimates which retail customers will make no qualifying purchase in the next 90 days. It compares three ways to allocate a limited retention budget. The offline Python pipeline builds customer histories from UCI Online Retail II, evaluates predictions over time and exports a small Streamlit demo.
 
@@ -32,13 +32,13 @@ python -s -m pip check
 python -s -m streamlit run app/streamlit_app.py
 ```
 
-Open [localhost:8501](http://localhost:8501) and stop the server with Ctrl+C. The simulator uses checked-in code, styles and files in `artifacts/demo/`. Choose a window, change budget, cost, margin or save rate, then search a demo ID and switch policy to see risk, expected value and the targeting decision. The app verifies demo file hashes and recalculates decisions without retraining.
+Open [localhost:8501](http://localhost:8501) and stop the server with Ctrl+C. The local redesign has nine pages: Overview, Data Cleaning, Data Quality, Data Visualization, Model Performance, Customer Slice Audit, Probability Calibration, Retention Simulator and Profit & Risk Analysis. The top-right theme toggle persists with campaign settings and customer selection across routes. The interface reads checked-in precomputed reports and hash-checks demo files; it does not retrain the model. Plotly 6.5.0 is pinned for interactive charts.
 
-### Optional analysis reports
+### Analysis pages
 
-Below the simulator, choose **Model Performance** for the baseline and logistic metrics, reliability, precision-recall and ROC curves. **Data Quality** shows the row and revenue reconciliation and monthly activity. **Customer Slice Audit** and **Probability Calibration** display the historical stretch comparisons. These reports use precomputed tables and figures from `reports/` and stay fixed when sliders change.
+Use **Model Performance** for baseline and logistic metrics, temporal evaluation and ROC, precision-recall and reliability curves. **Data Quality** audits row and source-currency revenue reconciliation. **Data Visualization** explores monthly activity, RFM, geography and seasonal segments. **Customer Slice Audit** and **Probability Calibration** show their historical comparisons. Historical reports remain fixed when simulator sliders change.
 
-Reset defaults and enable **Show profit uncertainty and break-even analysis** for the interval chart across windows and the selected window's Policy C heatmap. Streamlit Community Cloud uses `app/streamlit_app.py` as its entry point. Include the `app/` package, `src/`, `artifacts/demo/`, `reports/`, `.streamlit/config.toml` and `requirements.txt` in the deployment.
+The **Profit & Risk Analysis** page shows the 10,000-resample intervals for all three windows, default sensitivity cells and the fixed-list versus reselected-list assumptions. This local redesign is deployment-ready only after the full regression gate; do not treat it as the current public app until separately published and verified. The Community Cloud entry point remains `app/streamlit_app.py`.
 
 ## Prepare the dataset and reproduce the analysis
 
