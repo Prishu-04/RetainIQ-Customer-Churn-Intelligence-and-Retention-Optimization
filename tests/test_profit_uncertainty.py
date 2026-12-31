@@ -86,6 +86,22 @@ def test_dynamic_and_fixed_break_even_are_distinct(windows):
     assert at_one_percent.fixed_profit_usd < 0
 
 
+@pytest.mark.parametrize('margin,save', [(7, 25), (8, 25), (30, 1), (11, 11), (50, 50)])
+def test_grid_matches_policy_engine(windows, margin, save):
+    exports = pd.read_csv(config.REPORTS_DIR / 'uncertainty' / 'sensitivity.csv')
+    for day, plan, y, _ in windows:
+        inputs = plan[pu.KEY + ['recency_days', 'spend_90d_gbp', 'churn_probability']]
+        campaign = Campaign(margin=margin / 100, save_rate=save / 100)
+        chosen = select_targets(inputs, campaign)
+        labels = plan[pu.KEY].assign(churn=y, label_end=day + config.PREDICTION_HORIZON)
+        expected = evaluate_targets(chosen, labels, campaign)
+        points = exports[exports.cutoff_date.eq(str(day.date())) & exports.margin_pct.eq(margin)
+                         & exports.save_rate_pct.eq(save)].set_index('policy')
+        for row in expected.itertuples():
+            assert points.at[row.policy, 'targeted'] == row.targeted
+            assert Decimal(str(points.at[row.policy, 'simulated_net_profit_usd'])) == row.simulated_net_profit_usd.quantize(Decimal('.01'), rounding=ROUND_HALF_UP)
+
+
 def test_selection_precedes_labels(monkeypatch):
     original_select, original_read = pu.select_targets, pd.read_parquet
     count = []

@@ -168,6 +168,21 @@ def test_subcent_target_and_zero_save_rate():
     assert "$0.00" in html(app, "axis") and "Gain" not in html(app, "axis")
 
 
+def test_optional_uncertainty_follows_window_and_defaults(monkeypatch, tmp_path):
+    app = start()
+    baseline = html(app, 'policies')
+    app.toggle(key='uncertainty').set_value(True).run()
+    assert html(app, 'policies') == baseline
+    assert '6,293.87 to 24,116.14' in app.text[0].value
+    app.selectbox[0].select_index(1).run()
+    assert '7,811.69 to 14,408.96' in app.text[0].value
+    app.slider(key='save').set_value(10).run()
+    assert not app.text and 'default campaign only' in app.caption[-1].value
+    monkeypatch.setattr(config, 'REPORTS_DIR', tmp_path)
+    app.button[0].click().run()
+    assert 'unavailable' in app.caption[-1].value and '10,765.81' in html(app, 'policies')
+
+
 def test_minimal_deployment_data():
     scores = pd.read_parquet(config.DEMO_DIR / "scores.parquet")
     labels = pd.read_parquet(config.DEMO_DIR / "outcomes.parquet")

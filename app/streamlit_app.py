@@ -4,6 +4,7 @@ import hashlib
 import json
 import sys
 from decimal import Decimal, ROUND_HALF_UP
+from inspect import signature
 from io import BytesIO
 from pathlib import Path
 
@@ -155,6 +156,44 @@ def recommendation(results, campaign, day):
         <p><strong>{choice}</strong> {value} {risk}</p></section>''')
 
 
+def uncertainty(day, campaign, results):
+    if not st.toggle('Show profit uncertainty and break-even analysis', key='uncertainty'):
+        return
+    if campaign != Campaign():
+        st.caption('The bootstrap covers the default campaign only. Use Reset defaults to view it.')
+        return
+    folder = config.REPORTS_DIR / 'uncertainty'
+    try:
+        table = pd.read_csv(folder / 'intervals.csv')
+        rows = table[table.cutoff_date.eq(str(day.date()))].set_index('policy')
+        if len(rows) != 3 or set(rows.index) != set(NAMES):
+            raise ValueError('Incomplete intervals')
+        lines = []
+        for result in results.itertuples():
+            row = rows.loc[result.policy]
+            if (money(Decimal(str(row.profit_usd))) != money(result.simulated_net_profit_usd)
+                    or not row.lower_95_usd <= row.upper_95_usd):
+                raise ValueError('Inconsistent intervals')
+            lines.append(f'{result.policy} · {NAMES[result.policy]}   {row.lower_95_usd:,.2f} to {row.upper_95_usd:,.2f}')
+        threshold = float(rows.at['C', 'fixed_break_even_product']) / float(campaign.margin)
+        image = (folder / f'heatmap_{day.date()}.png').read_bytes()
+        from PIL import Image
+        with Image.open(BytesIO(image)) as png:
+            png.verify()
+    except (OSError, ValueError, KeyError, TypeError, ArithmeticError, SyntaxError):
+        st.caption('Optional uncertainty report unavailable. The main results are still available.')
+        return
+    st.write(f'**95% bootstrap intervals for simulated net profit (USD) · {day.date()}**')
+    st.text('\n'.join(lines))
+    st.caption('10,000 customer resamples per window, with offers reselected each time. '
+               'These intervals assume a 25% save rate and exclude uncertainty in the intervention effect.')
+    st.write(f'At 30% margin, the original Policy C list breaks even at a {threshold:.2%} save rate. '
+             'Reselecting customers can reduce the number of paid offers as assumptions change.')
+    # The older Streamlit reference pin predates the alt keyword.
+    alt = 'Policy C simulated profit as save rate and margin change, with fixed and reselected customers.'
+    st.image(image, width='stretch', **({'alt': alt} if 'alt' in signature(st.image).parameters else {}))
+
+
 def main():
     st.set_page_config(page_title="RetainIQ · Retention planning", page_icon=":material/insights:", layout="wide")
     st.html(ROOT / "app" / "style.css")
@@ -203,6 +242,7 @@ def main():
                  "Returns can make net spend negative and losses can exceed offer costs. The exchange rate is illustrative.")
         st.markdown("Derived from Daqing Chen, [Online Retail II](https://doi.org/10.24432/C5CG6D), UCI, "
                     "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Customer IDs are demo codes.")
+    uncertainty(day, campaign, results)
 
 
 if __name__ == "__main__":
