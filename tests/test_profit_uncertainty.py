@@ -33,6 +33,22 @@ def test_bootstrap_uses_paired_resampled_customers_and_reranks(windows):
             assert one.at[draw, policy] == pytest.approx(float(expected), abs=1e-8)
 
 
+@pytest.mark.parametrize('invalid', [lambda y: y[:1], lambda y: y[:, None], lambda y: y + 2,
+                                     lambda y: pd.Series(y).iloc[::-1]])
+def test_invalid_outcomes_rejected(windows, invalid):
+    _, plan, y, _ = windows[-1]
+    with pytest.raises(ValueError, match='[Oo]utcome'):
+        pu.bootstrap(plan, invalid(y), np.random.default_rng(42), 2)
+    with pytest.raises(ValueError, match='[Oo]utcome'):
+        next(pu.sensitivity(plan, invalid(y), 'C'))
+
+
+@pytest.mark.parametrize('draws', [[1], [1, np.nan], [np.inf, 1], [[1, 2]]])
+def test_invalid_intervals_rejected(draws):
+    with pytest.raises(ValueError, match='finite profit draws'):
+        pu.interval(draws)
+
+
 def test_intervals_and_confidence_method():
     values = np.arange(101, dtype=float)
     result = pu.interval(values)

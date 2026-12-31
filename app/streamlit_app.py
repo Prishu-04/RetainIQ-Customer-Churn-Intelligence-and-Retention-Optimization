@@ -5,6 +5,7 @@ import json
 import sys
 from decimal import Decimal, ROUND_HALF_UP
 from inspect import signature
+from math import isfinite
 from io import BytesIO
 from pathlib import Path
 
@@ -165,17 +166,22 @@ def uncertainty(day, campaign, results):
     folder = config.REPORTS_DIR / 'uncertainty'
     try:
         table = pd.read_csv(folder / 'intervals.csv')
-        rows = table[table.cutoff_date.eq(str(day.date()))].set_index('policy')
+        rows = table[table['cutoff_date'].eq(str(day.date()))].set_index('policy')
         if len(rows) != 3 or set(rows.index) != set(NAMES):
             raise ValueError('Incomplete intervals')
         lines = []
         for result in results.itertuples():
             row = rows.loc[result.policy]
-            if (money(Decimal(str(row.profit_usd))) != money(result.simulated_net_profit_usd)
-                    or not row.lower_95_usd <= row.upper_95_usd):
+            if (row['replicates'] != 10_000 or row['customers'] != result.eligible
+                    or row['targeted'] != result.targeted or row['cost_usd'] != result.expenditure_usd
+                    or money(Decimal(str(row['profit_usd']))) != money(result.simulated_net_profit_usd)
+                    or not isfinite(row['lower_95_usd']) or not isfinite(row['upper_95_usd'])
+                    or row.lower_95_usd > row.upper_95_usd):
                 raise ValueError('Inconsistent intervals')
             lines.append(f'{result.policy} · {NAMES[result.policy]}   {row.lower_95_usd:,.2f} to {row.upper_95_usd:,.2f}')
         threshold = float(rows.at['C', 'fixed_break_even_product']) / float(campaign.margin)
+        if not isfinite(threshold) or threshold <= 0:
+            raise ValueError('Invalid break-even rate')
         image = (folder / f'heatmap_{day.date()}.png').read_bytes()
         from PIL import Image
         with Image.open(BytesIO(image)) as png:

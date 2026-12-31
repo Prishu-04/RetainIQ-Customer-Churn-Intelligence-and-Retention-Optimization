@@ -183,6 +183,27 @@ def test_optional_uncertainty_follows_window_and_defaults(monkeypatch, tmp_path)
     assert 'unavailable' in app.caption[-1].value and '10,765.81' in html(app, 'policies')
 
 
+@pytest.mark.parametrize('field', ['cutoff_date', 'upper_95_usd', 'fixed_break_even_product', 'replicates'])
+def test_invalid_optional_report_preserves_dashboard(monkeypatch, tmp_path, field):
+    source = config.REPORTS_DIR / 'uncertainty'
+    folder = tmp_path / 'uncertainty'
+    folder.mkdir()
+    table = pd.read_csv(source / 'intervals.csv')
+    if field == 'cutoff_date':
+        table = table.drop(columns=field)
+    else:
+        table[field] = 1 if field == 'replicates' else float('inf')
+    table.to_csv(folder / 'intervals.csv', index=False)
+    image = 'heatmap_2011-09-01.png'
+    (folder / image).write_bytes((source / image).read_bytes())
+    monkeypatch.setattr(config, 'REPORTS_DIR', tmp_path)
+    app = start()
+    baseline = html(app, 'policies')
+    app.toggle(key='uncertainty').set_value(True).run()
+    assert html(app, 'policies') == baseline
+    assert 'unavailable' in app.caption[-1].value and not app.text
+
+
 def test_minimal_deployment_data():
     scores = pd.read_parquet(config.DEMO_DIR / "scores.parquet")
     labels = pd.read_parquet(config.DEMO_DIR / "outcomes.parquet")

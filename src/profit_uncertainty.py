@@ -20,7 +20,6 @@ from src.retention_policy import CENT, POLICIES, Campaign, evaluate_targets, sel
 
 REPLICATES = 10_000
 RATES = range(51)
-NAMES = {'A': 'Recency', 'B': 'Churn risk', 'C': 'Expected value'}
 
 
 def cohorts():
@@ -48,7 +47,17 @@ def resampled_profit(counts, order, contributions, capacity):
     return (taken * contributions[order]).sum(axis=1)
 
 
+def checked_outcomes(plan, outcomes):
+    if isinstance(outcomes, pd.Series) and not outcomes.index.equals(plan.index):
+        raise ValueError('Outcome index must match the plan')
+    values = np.asarray(outcomes)
+    if values.shape != (len(plan),) or not np.isin(values, [0, 1]).all():
+        raise ValueError('Expected one binary outcome per customer')
+    return values.astype(bool)
+
+
 def bootstrap(plan, outcomes, rng, replicates=REPLICATES):
+    outcomes = checked_outcomes(plan, outcomes)
     campaign = plan.attrs['campaign']
     n = len(plan)
     capacity = campaign.capacity(n)
@@ -67,15 +76,19 @@ def bootstrap(plan, outcomes, rng, replicates=REPLICATES):
 
 
 def interval(values):
+    values = np.asarray(values, dtype=float)
+    if values.ndim != 1 or values.size < 2 or not np.isfinite(values).all():
+        raise ValueError('Expected at least two finite profit draws')
     lower, upper = np.quantile(values, [.025, .975], method='linear')
     return dict(lower_95_usd=lower, upper_95_usd=upper, bootstrap_sd_usd=values.std(ddof=1))
 
 
 def sensitivity(plan, outcomes, k):
     """Yield all grid settings using exact decimal thresholds and prefix sums."""
+    outcomes = checked_outcomes(plan, outcomes)
     campaign = plan.attrs['campaign']
     fixed = plan[f'target_{k}'].to_numpy()
-    fixed_spend = sum(plan.loc[fixed & outcomes.astype(bool), 'spend_90d_usd'], Decimal(0))
+    fixed_spend = sum(plan.loc[fixed & outcomes, 'spend_90d_usd'], Decimal(0))
     fixed_cost = int(fixed.sum()) * campaign.cost_usd
     if k == 'C':
         # p * spend ranks every positive-product scenario. Strict EV > 0 determines K.
@@ -138,7 +151,7 @@ def plot_intervals(table, path):
         color = {'A': '#64748b', 'B': '#2563eb', 'C': '#0f766e'}[row.policy]
         ax.hlines(i, float(row.lower_95_usd), float(row.upper_95_usd), color=color, linewidth=3)
         ax.scatter(float(row.profit_usd), i, color=color, zorder=3)
-    ax.set_yticks(range(len(table)), [f'{r.cutoff_date:%b %Y}   {r.policy} · {NAMES[r.policy]}' for r in table.itertuples()])
+    ax.set_yticks(range(len(table)), [f'{r.cutoff_date:%b %Y}   {r.policy} · {POLICIES[r.policy]}' for r in table.itertuples()])
     ax.invert_yaxis()
     ax.xaxis.set_major_formatter(FuncFormatter(lambda x, _: f'{x:,.0f}'))
     ax.set_xlabel('Simulated net profit (USD)  ·  Dot = original estimate  ·  Line = 95% bootstrap interval')
