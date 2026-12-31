@@ -24,11 +24,15 @@ For each cutoff, draw the original number of eligible customers with replacement
 
 All policies use the same draws. Each draw reranks the sampled population and reapplies the budget. Because ranking keys are fixed, the implementation counts copies in the original score order with customer ID as the tie-breaker. Each copy occupies a slot until capacity is reached. C also requires strictly positive expected net value. Outcomes enter profit calculations only. Differences are computed within each draw before taking the 2.5th and 97.5th percentiles with linear interpolation. Estimates use the original cohorts. Rounding occurs after calculation.
 
+Each interval describes one policy or one paired difference in a single window. The 95% level applies separately to each estimate. It gives no joint coverage guarantee across all comparisons and does not predict the range of profits in a future campaign. Earlier project phases had already evaluated September. This analysis kept the scores, ranking rules and default assumptions fixed and used September outcomes only to measure simulated profit.
+
 ## When does retention pay?
 
 For a fixed list, let `S` be total prior spending in USD among targeted customers who became inactive. Simulated profit equals `S × save rate × gross margin − offer costs`. For positive `S`, the break-even product is `offer costs / S` using fractional rates. Profit is positive above that product and negative below it. With paid offers and nonpositive `S`, no nonnegative rates break even.
 
-| Fixed Policy C list | Save rate needed at 30% margin | Margin needed at 25% save rate |
+The thresholds below are rounded to two decimal places. Use the unrounded `fixed_break_even_product` in [intervals.csv](intervals.csv) for decisions near zero.
+
+| Fixed Policy C list | Break-even save rate at 30% margin | Break-even margin at 25% save rate |
 |---|---:|---:|
 | March | 8.55% | 10.26% |
 | June | 7.92% | 9.51% |
