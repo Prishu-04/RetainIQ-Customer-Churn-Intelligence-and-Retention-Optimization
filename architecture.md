@@ -1,5 +1,9 @@
 # RetainIQ — System Architecture
 
+## 2.0 migration plan
+
+Keep `app/streamlit_app.py` as the Community Cloud entry point. Use native Streamlit page routes in `app/views/`, `app/ui.py` for shared display and theme primitives, `app/navigation.py` for session navigation, and read-only aggregate reports. Keep selection and evaluation in `src/retention_policy.py`. The [redesign log](REDESIGN_PROGRESS.md) distinguishes local gates from public checks.
+
 The batch pipeline feeds a [public Streamlit dashboard](https://retainiqcustomer.streamlit.app/). Anonymous access and the campaign simulator were verified. See the [assessment checklist](reports/assessment_checklist.md) for verification scope.
 
 ## 1. Architectural goals

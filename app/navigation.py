@@ -1,0 +1,25 @@
+import streamlit as st
+from app import ui
+
+ROUTES = {
+    'overview': 'Overview', 'cleaning': 'Data Cleaning', 'quality': 'Data Quality',
+    'visualization': 'Data Visualization', 'model': 'Model Performance',
+    'slices': 'Customer Slice Audit', 'calibration': 'Probability Calibration',
+    'simulator': 'Retention Simulator', 'risk': 'Profit & Risk Analysis',
+}
+
+
+def run():
+    # Keep widget values when their owning page is omitted on the next run.
+    for key in list(st.session_state):
+        if key in ('window', 'budget', 'cost', 'save', 'margin', 'policy') or key.startswith('customer_'):
+            st.session_state[key] = st.session_state[key]
+    pages = [st.Page(f'views/{key}.py', title=name, url_path=key, default=key == 'overview')
+             for key, name in ROUTES.items()]
+    current = st.navigation(pages, position='hidden')
+    ui.styles()
+    with st.container(key='masthead', horizontal=True, vertical_alignment='center', horizontal_alignment='distribute'):
+        ui.brand()
+        st.link_button('GitHub ↗', ui.REPO)
+    ui.links(pages)
+    current.run()

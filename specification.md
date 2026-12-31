@@ -1,5 +1,7 @@
 # RetainIQ — Project Specification
 
+The local 2.0 interface splits the same assessment evidence across nine routes in the [redesign plan](REDESIGN_PROGRESS.md). The Retention Simulator must retain all four controls, all policies and customer lookup together. The original assessment criteria below remain authoritative.
+
 **Assessment:** AntBox Data Scientist Intern, KIIT 2028 batch  
 **Status** — This document preserves the assessment requirements and proposed acceptance criteria. The [final checklist](reports/assessment_checklist.md) records measured evidence and outstanding delivery requirements.
 

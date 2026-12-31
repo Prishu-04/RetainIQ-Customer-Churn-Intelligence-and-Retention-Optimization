@@ -1,5 +1,9 @@
 # RetainIQ — Dashboard Design System
 
+## 2.0 interface contract
+
+Use persistent top navigation in [route order](REDESIGN_PROGRESS.md), a shared period selector for comparable cohorts and a session theme selector. Use responsive KPI grids, plain language, accessible controls, searchable tables and Plotly figures. Keep the policy comparison and lookup together. Distinguish historical defaults from editable scenarios and provide a useful empty state for missing evidence. The simulator guidance below carries forward to its own page.
+
 **Interface:** Streamlit decision dashboard for the AntBox Data Scientist Intern assessment.\
 **Status** — The [public Streamlit app](https://retainiqcustomer.streamlit.app/) opened without login. Its campaign controls, policy comparison, lookup and recommendation were verified in a signed-out browser. The wireframe and visual tokens are design guidance.
 

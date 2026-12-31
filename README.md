@@ -1,5 +1,7 @@
 # RetainIQ
 
+The [2.0 redesign log](REDESIGN_PROGRESS.md) tracks a local nine-page revision and its verification. Publication requires separate authorization.
+
 RetainIQ estimates which retail customers will make no qualifying purchase in the next 90 days. It compares three ways to allocate a limited retention budget. The offline Python pipeline builds customer histories from UCI Online Retail II, evaluates predictions over time and exports a small Streamlit demo.
 
 **[Open the live RetainIQ dashboard](https://retainiqcustomer.streamlit.app/)** · [Public repository](https://github.com/Prishu-04/RetainIQ-Customer-Churn-Intelligence-and-Retention-Optimization) · [Assessment checklist](reports/assessment_checklist.md) · [Specification](specification.md) · [Architecture](architecture.md) · [Dashboard design](design_system.md)
