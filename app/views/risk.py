@@ -47,7 +47,10 @@ def show():
         fig.add_shape(type='rect',x0=24.5,x1=25.5,y0=29.5,y1=30.5,line=dict(color=ui.colors()['ink'],width=3))
         ui.plot(fig,field+' · Policy C','Assumed save rate · percent','Gross margin · percent',510)
         st.caption('Black outline marks 25% save rate and 30% margin. Fixed-list profit preserves original September targets; reselected profit recalculates targeting at each cell. Budget and offer cost stay at $5,000 and $15.')
-        ui.table(sensitivity[['margin_pct','save_rate_pct','targeted','fixed_profit_usd','simulated_net_profit_usd','state']], 'risk_sensitivity', search=True)
+        st.download_button('Download Policy C sensitivity CSV',sensitivity.to_csv(index=False).encode(),
+                           'policy_c_sensitivity.csv','text/csv',key='download_risk_sensitivity',on_click='ignore')
+        detail = sensitivity[sensitivity.margin_pct.isin([20,25,30,40,50]) & sensitivity.save_rate_pct.isin([10,20,25,30,40,50])]
+        ui.table(detail[['margin_pct','save_rate_pct','targeted','fixed_profit_usd','simulated_net_profit_usd','state']], 'risk_sensitivity')
     ui.section('Business risk')
     for name,text in [('Save-rate uncertainty','A 25% response is an assumption, not an experiment estimate.'),
         ('Historical spend','Net past 90-day spend can be negative and may not predict future margin.'),

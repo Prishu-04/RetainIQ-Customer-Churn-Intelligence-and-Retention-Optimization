@@ -232,7 +232,7 @@ def main():
         ('roi_pct','Return on investment','Percent'), ('targeted','Customers targeted','Customers'),
         ('expenditure_usd','Budget utilized','USD')]):
         with col:
-            ui.bars(display.index, display[field].fillna(0), label, unit, policies=True)
+            ui.bars(display.index, display[field], label, unit, policies=True)
     st.caption('Signed simulated profit is shown above. These charts show ROI, offer count and spend for the same campaign scenario. ROI is N/A when spend is zero.')
     left, right = st.columns(2)
     with left.container(key="chart"):
@@ -248,6 +248,7 @@ def main():
         st.write("Expected net value = churn probability × save rate × margin × signed 90-day spend in USD − offer cost. "
                  "Simulation replaces probability with observed inactivity after selection. ROI is simulated net profit divided by expenditure. "
                  "Returns can make net spend negative and losses can exceed offer costs. The exchange rate is illustrative.")
+        st.write("Policy B can produce ROI below −100% when selected customers have negative signed recent spend: simulated losses then include offer costs and negative margin. The final-test results show this effect; the calculation is retained. Simulator probabilities are the separately frozen Phase 5 scores, not the experimental calibration variants.")
         st.markdown("Derived from Daqing Chen, [Online Retail II](https://doi.org/10.24432/C5CG6D), UCI, "
                     "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Customer IDs are demo codes.")
     with st.expander('Historical reports and uncertainty · migrated to dedicated pages'):

@@ -40,7 +40,7 @@ def test_overview():
 def test_cleaning():
     app = gate('cleaning', ['1,067,371', '1,044,848', '22,523', '235,287', '22,558', '2,276',
                             '13 IDs', 'Seasonality'], 1)
-    assert len(app.get('download_button')) == 2
+    assert len(app.get('download_button')) == 3
 
 
 def test_quality():

@@ -8,6 +8,10 @@ Slice route and page tests. `-k slices` passed all nine cutoff and segment combi
 
 `app/views/calibration.py`, shared reliability and tests. `-k calibration` passed. Compared all matched methods in June and September, showed 80 bins and matched default policy simulations. Simulator explicitly uses separate Phase 5 probability scores. No refit.
 
+## 10 · Retention Simulator — pass
+
+`app/simulator.py`, page tests. `-k 'simulator or risk'` passed two gates: all four controls, reset, lookup, windows, and zero budget; preserved September $13,007.46 / 260.41%. Added ROI, targets and spend charts. Kept uncertainty behind a migration expander pending final full-suite signoff. Documented Policy B below −100% as negative signed spend (not corrected), and Phase 5 probabilities as distinct from calibration variants.
+
 ## 8 · Model Performance — pass
 
 `app/ui.py`, model route and tests. `-k 'model or visualization'` passed 2. Checked seven plots and all three cutoffs. Interactive ranking curves use verified demo scores joined with labels for evaluation only. Reliability uses exported bins. No tuning.
