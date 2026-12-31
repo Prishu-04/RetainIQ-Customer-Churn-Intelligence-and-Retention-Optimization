@@ -61,6 +61,8 @@ python -s src/profit_uncertainty.py
 
 The loader, label builder and baseline are imported by these stages. `python -s src/feature_engineering.py 2011-07-01` creates a separate custom snapshot after cleaning. The profile records ingestion time, so timestamps vary across runs. Narrative Markdown files describe the audited workbook and are maintained separately from generated tables and figures.
 
+**Phase 10 QA** — All 153 tests passed in both the existing environment and an isolated Windows Python 3.14 environment rebuilt from the workbook. The [verification record](reports/assessment_checklist.md#verification-record) lists comparison results and known limitations.
+
 ## Repository layout
 
 ```text

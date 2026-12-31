@@ -34,7 +34,7 @@
 | Local pass | UI6 | Cards and chart match offline net profit, ROI, target count, expenditure and unused budget across all three windows. |
 | Local pass | UI7 | The lookup covers 12,908 customer-window records across 4,998 surrogate IDs. Tests verify complete option lists, risk, spend, EV, Target/Skip, ranks 333 and 334 and budget changes. |
 | Local pass | UI8–UI9 | [App](../app/streamlit_app.py) reads hash-checked scores and separate outcomes. Missing files, invalid optional reports, zero budget and no positive EV have explicit states. Browser checks covered desktop and mobile widths, keyboard, search, window and policy switching, reset and overflow. |
-| Pass | Public source | The [repository](https://github.com/Prishu-04/RetainIQ-Customer-Churn-Intelligence-and-Retention-Optimization) returned public visibility without authentication. The audited starting revision was `a7de051`. Publication of subsequent local changes is a separate check. |
+| Pass | Public source | The [repository](https://github.com/Prishu-04/RetainIQ-Customer-Churn-Intelligence-and-Retention-Optimization) returned public visibility without authentication. Public `main` included `c3b4b91` at verification. This check does not certify later local edits. |
 | Open | Submission | No confirmation of form submission or submission time. The [specification](../specification.md) records a deadline of 31 December 2026 at noon IST. |
 
 ## Stretch evidence
@@ -50,11 +50,21 @@
 
 Reproduction commands and the workbook checksum are in the [README](../README.md). The clean run used a separate local clone with Phase 10 changes applied, a fresh virtual environment and only the original workbook supplied as local data. Python 3.14.0 on Windows was the audited interpreter. The older reference pins and other operating systems were outside this run.
 
+| Check | Observed result |
+|---|---|
+| `python -s -m pip check` | No broken requirements in either environment. The isolated package list matched all 53 Windows constraints. |
+| `python -s src/pipeline.py` | All 13 stages completed in the isolated clone, from workbook profiling through profit uncertainty. |
+| `python -s -m pytest -q -W error --tb=short` | Workspace 153 passed in 330.98 seconds. Isolated environment 153 passed in 322.58 seconds. No failures or skips. |
+| Workbook replay | Independent sheet pass counted 525,461 and 541,910 lines. The overlapping date range matched across all eight fields including duplicate multiplicities. |
+| Feature replay | Independently accumulated chronological customer histories matched all 17,147 rows, including order cadence, signed spending, recency, country, bulk flags and event timestamps. |
+| Output comparison | All ten standard Parquet tables and the optional July snapshot matched exactly by content. All 29 CSVs matched after newline normalization. All 16 PNGs and the fitted model matched byte for byte. Evaluation JSON matched. The profile timestamp varies by run. |
+| Windows checkout | Git's automatic line-ending conversion changed the hash of `feature_definitions.md`. The new [Git attributes](../.gitattributes) enforce LF for this file. A separate training replay with Windows checkout filters reproduced the model, predictions and manifest byte for byte. |
+
 An independent calculation reconstructed inactivity from qualifying ledger purchases and replayed fitted model predictions. The six evaluation rows matched to absolute tolerance `1e-12`. The nine default campaign results matched to reporting precision. All public lookup rows matched the corresponding private scores and labels after surrogate mapping. Browser automation initially timed out selecting June on mobile. A repeat with explicit scrolling and a longer timeout passed at 390 and 1,366 pixels.
 
 ## Repository hygiene
 
 - The current tree excludes the workbook, fitted joblib, private prediction file and intermediate Parquets. The largest tracked file at review was the required `uncertainty/sensitivity.csv` at 1,068,178 bytes.
 - **Open history exception.** Commit `fdd4521` added `online_retail_II.xlsx` (45,622,278 bytes). Commit `6c31f58` removed it from the tree. Identical workbook content remains reachable in Git history. No shared history was rewritten.
-- A filename and credential-pattern scan covered 204 distinct reachable Git blobs at the starting revision. The compressed workbook triggered a URL pattern. Scanning its decompressed members found no matching credentials. No confirmed keys or secrets were found. Pattern checks cannot prove absence of every possible secret.
+- A filename and credential-pattern scan covered 204 distinct reachable Git blobs at starting revision `a7de051`, followed by a working-tree scan. The compressed workbook triggered a URL pattern. Scanning its decompressed members found no matching credentials. No confirmed keys or secrets were found. Pattern checks cannot prove absence of every possible secret.
 - [Requirements](../requirements.txt) pin direct imports, including Pillow for image validation. [Windows constraints](../constraints-windows-py314.txt) record the isolated environment's complete resolved package set excluding pip.
