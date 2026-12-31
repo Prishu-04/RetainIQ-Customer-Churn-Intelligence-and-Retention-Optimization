@@ -1,6 +1,6 @@
 # RetainIQ — System Architecture
 
-The batch pipeline and local dashboard are implemented. Section 7 shows the intended public deployment. See the [assessment checklist](reports/assessment_checklist.md) for verification status.
+The batch pipeline feeds a [public Streamlit dashboard](https://retainiqcustomer.streamlit.app/). Anonymous access and the campaign simulator were verified. See the [assessment checklist](reports/assessment_checklist.md) for verification scope.
 
 ## 1. Architectural goals
 
@@ -35,7 +35,10 @@ flowchart TD
     L --> X[Demo export with separate scores and outcomes]
     X --> O[Streamlit dashboard]
     M --> O
-    O -.-> P[Public deployment pending verification]
+    N --> R[Optional offline reports]
+    K --> R
+    R --> O
+    O --> P[Streamlit Community Cloud]
 ```
 
 The label branch sees bounded future observations for supervision/evaluation only. No label, future purchase or future cancellation information enters the feature branch.
@@ -59,7 +62,7 @@ The label branch sees bounded future observations for supervision/evaluation onl
 | export_demo | Verified predictions and labels | Preserve ranking order with surrogate IDs | Scores, outcomes and hash manifest |
 | slice_audit / calibration / profit_uncertainty | Historical folds and verified outputs | Compare segments, calibration and campaign uncertainty | Three report directories |
 | pipeline | Local workbook and config | Execute batch scripts in order and stop on failure | Rebuilt local outputs and reports |
-| app | Precomputed demo and optional uncertainty outputs | Controls, policy comparison and customer lookup | Local Streamlit dashboard |
+| app | Precomputed demo and optional reports | Controls, policy comparison, customer lookup and on-demand analysis | Streamlit dashboard |
 
 ## 4. Data layers and contracts
 
@@ -138,6 +141,8 @@ Expected value per customer = p(churn) × s × m × spend_90d − c.
 - The counterfactual save rate is assumed, not observed. Keep predicted expected profit and label-based simulated profit distinct.
 
 ## 7. Deployment architecture
+
+The [hosted app](https://retainiqcustomer.streamlit.app/) runs `app/streamlit_app.py`. `app/reports.py` loads the selected report from checked-in CSV and PNG files. Report failures leave the simulator usable. Historical charts are independent of live controls. The uncertainty toggle requires default campaign settings and selects the heatmap by cutoff.
 
 ```mermaid
 flowchart LR

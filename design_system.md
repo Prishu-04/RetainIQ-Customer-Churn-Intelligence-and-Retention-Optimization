@@ -1,7 +1,7 @@
 # RetainIQ — Dashboard Design System
 
 **Interface:** Streamlit decision dashboard for the AntBox Data Scientist Intern assessment.\
-**Status** — The local Streamlit app implements the campaign controls, policy comparison, lookup and recommendation. The wireframe and visual tokens are design guidance. Public access remains unverified.
+**Status** — The [public Streamlit app](https://retainiqcustomer.streamlit.app/) opened without login. Its campaign controls, policy comparison, lookup and recommendation were verified in a signed-out browser. The wireframe and visual tokens are design guidance.
 
 ## 1. Design goals
 
@@ -127,13 +127,13 @@ Use a three-bar chart with a zero baseline and signed values so negative profit 
 
 ### Diagnostic components
 
-The optional uncertainty toggle displays the selected window's precomputed intervals and Policy C heatmap at default settings. The remaining diagnostics below are available in the repository reports.
+The **Analysis reports** selector sits below the simulator and starts empty. It loads one historical report on demand. The separate uncertainty toggle displays the selected window's intervals and Policy C heatmap alongside the all-window profit interval chart at default settings.
 
 - Data-quality summary: before/after rows and signed revenue with reason table.
 - Model evaluation table: baseline vs model, every test window, PR-AUC, ROC-AUC, Brier score.
 - Reliability chart: observed churn rate vs predicted probability, common \[0,1\] scale, diagonal ideal reference line and bin sample counts.
-- Optional stretch: subgroup table, calibration comparison, profit CI chart and break-even heatmap, drift results or SHAP where implemented.
-- Diagnostics may be tucked into expanders so core business controls remain prominent.
+- Customer slice charts compare observed and predicted churn and simulated policy profit. Calibration shows ECE, Brier and reliability for matched methods and the separate Phase 5 benchmark.
+- Each report links to the corresponding methodology. Missing optional files leave the core business controls available.
 
 ## 6. Content and display conventions
 

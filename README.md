@@ -2,7 +2,9 @@
 
 RetainIQ estimates which retail customers will make no qualifying purchase in the next 90 days. It compares three ways to allocate a limited retention budget. The offline Python pipeline builds customer histories from UCI Online Retail II, evaluates predictions over time and exports a small Streamlit demo.
 
-**Delivery status** — [Public repository](https://github.com/Prishu-04/RetainIQ-Customer-Churn-Intelligence-and-Retention-Optimization) · [Assessment checklist](reports/assessment_checklist.md) · [Specification](specification.md) · [Architecture](architecture.md) · [Dashboard design](design_system.md). The dashboard runs locally. Public app access and submission remain unverified. The checklist records an open late-cancellation interpretation and an earlier workbook commit.
+**[Open the live RetainIQ dashboard](https://retainiqcustomer.streamlit.app/)** · [Public repository](https://github.com/Prishu-04/RetainIQ-Customer-Churn-Intelligence-and-Retention-Optimization) · [Assessment checklist](reports/assessment_checklist.md) · [Specification](specification.md) · [Architecture](architecture.md) · [Dashboard design](design_system.md)
+
+Public access was verified in a signed-out browser. The checklist records the open late-cancellation interpretation, earlier workbook commit and unconfirmed form submission.
 
 ## Business recommendation
 
@@ -28,7 +30,13 @@ python -s -m pip check
 python -s -m streamlit run app/streamlit_app.py
 ```
 
-Open [localhost:8501](http://localhost:8501) and stop the server with Ctrl+C. The demo needs only the checked-in code, styles and files in `artifacts/demo/`. The optional uncertainty view uses `reports/uncertainty/`. Choose a window, change budget, cost, margin or save rate, then search a demo ID and switch policy to see risk, expected value and the targeting decision. Reset defaults to see the precomputed intervals. The app verifies file hashes and recalculates decisions without retraining.
+Open [localhost:8501](http://localhost:8501) and stop the server with Ctrl+C. The simulator uses checked-in code, styles and files in `artifacts/demo/`. Choose a window, change budget, cost, margin or save rate, then search a demo ID and switch policy to see risk, expected value and the targeting decision. The app verifies demo file hashes and recalculates decisions without retraining.
+
+### Optional analysis reports
+
+Below the simulator, choose **Model Performance** for the baseline and logistic metrics, reliability, precision-recall and ROC curves. **Data Quality** shows the row and revenue reconciliation and monthly activity. **Customer Slice Audit** and **Probability Calibration** display the historical stretch comparisons. These reports use precomputed tables and figures from `reports/` and stay fixed when sliders change.
+
+Reset defaults and enable **Show profit uncertainty and break-even analysis** for the interval chart across windows and the selected window's Policy C heatmap. Streamlit Community Cloud uses `app/streamlit_app.py` as its entry point. Include the `app/` package, `src/`, `artifacts/demo/`, `reports/`, `.streamlit/config.toml` and `requirements.txt` in the deployment.
 
 ## Prepare the dataset and reproduce the analysis
 

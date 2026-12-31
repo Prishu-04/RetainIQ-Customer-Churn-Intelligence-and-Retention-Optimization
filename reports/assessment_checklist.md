@@ -1,6 +1,6 @@
 # RetainIQ assessment checklist
 
-**Delivery remains open.** The audit compared the three-page `AntBox_Data_Scientist_Assignment.pdf` with the [project specification](../specification.md). The IDs below are project references. The late-cancellation wording needs clarification, public demo access and submission remain unverified, and the workbook persists in Git history. The three stretch analyses were implemented before public hosting was verified, despite the brief's instruction to finish mandatory work first.
+**Public demo verified.** The audit compared the three-page `AntBox_Data_Scientist_Assignment.pdf` with the [project specification](../specification.md). The IDs below are project references. The late-cancellation wording needs clarification, submission remains unverified, and the workbook persists in Git history. The three stretch analyses were implemented before public hosting was verified.
 
 ## Mandatory analysis
 
@@ -29,7 +29,7 @@
 
 | Status | ID | Evidence |
 |---|---|---|
-| Open | UI1 | No verified anonymous public app URL. Localhost checks cannot establish public accessibility. Public campaign parity remains untested. |
+| Pass | UI1 | The [public dashboard](https://retainiqcustomer.streamlit.app/) opened in a fresh browser without login. September A/B/C profits and ROI matched offline results. June and March C profits also matched. |
 | Local pass | UI2–UI5 | [Streamlit tests](../tests/test_dashboard.py) vary budget, cost, margin and save rate and reset defaults. [Capacity tests](../tests/test_final_qa.py) check all 40,200 budget, price and distinct cohort-size combinations. |
 | Local pass | UI6 | Cards and chart match offline net profit, ROI, target count, expenditure and unused budget across all three windows. |
 | Local pass | UI7 | The lookup covers 12,908 customer-window records across 4,998 surrogate IDs. Tests verify complete option lists, risk, spend, EV, Target/Skip, ranks 333 and 334 and budget changes. |
@@ -38,6 +38,8 @@
 | Open | Submission | No confirmation of form submission or submission time. The [specification](../specification.md) records a deadline of 31 December 2026 at noon IST. |
 
 ## Stretch evidence
+
+The signed-out browser check covered all four sliders, reset, window switching, lookup and the default uncertainty view. Increasing the budget from $5,000 to $5,100 changed `IQ-1425` at rank 334 from Skip to Target. The new optional report picker is a separate local change outside that public check.
 
 | Status | ID | Evidence |
 |---|---|---|
