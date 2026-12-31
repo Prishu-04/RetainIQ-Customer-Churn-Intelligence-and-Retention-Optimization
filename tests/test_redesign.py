@@ -104,6 +104,15 @@ def test_simulator():
     assert 'N/A' in next(e.value for e in app.info)
 
 
+def test_risk():
+    app = gate('risk', ['13,007.46','6,293.87','24,116.14','6.94%','10,000'], 1)
+    assert len(app.get('download_button')) == 2
+    app.selectbox[0].select_index(1).run()
+    assert any('10,765.81' in e.proto.body for e in app.get('html'))
+    app.selectbox[1].select_index(1).run()
+    assert not app.error and not app.exception
+
+
 def test_routes():
     app = start()
     assert any('Customer Intelligence Overview' in item.proto.body for item in app.get('html'))
