@@ -40,7 +40,7 @@ def test_overview():
 def test_cleaning():
     app = gate('cleaning', ['1,067,371', '1,044,848', '22,523', '235,287', '22,558', '2,276',
                             '13 IDs', 'Seasonality'], 1)
-    assert len(app.get('download_button')) == 3
+    assert len(app.get('download_button')) == 2
 
 
 def test_quality():
@@ -106,7 +106,7 @@ def test_simulator():
 
 def test_risk():
     app = gate('risk', ['13,007.46','6,293.87','24,116.14','6.94%'], 1)
-    assert len(app.get('download_button')) == 2
+    assert len(app.get('download_button')) == 3
     app.selectbox[0].select_index(1).run()
     assert any('10,765.81' in e.proto.body for e in app.get('html'))
     app.selectbox[1].select_index(1).run()
