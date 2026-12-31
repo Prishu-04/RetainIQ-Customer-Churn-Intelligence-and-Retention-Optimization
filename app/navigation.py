@@ -17,10 +17,12 @@ def run():
     pages = [st.Page(f'views/{key}.py', title=name, url_path=key, default=key == 'overview')
              for key, name in ROUTES.items()]
     current = st.navigation(pages, position='hidden')
-    ui.styles()
     with st.container(key='masthead', horizontal=True, vertical_alignment='center', horizontal_alignment='distribute'):
         ui.brand()
-        st.link_button('GitHub ↗', ui.REPO)
+        with st.container(horizontal=True, width='content', vertical_alignment='center'):
+            st.toggle('Dark mode', key='dark')
+            st.link_button('GitHub ↗', ui.REPO)
+    ui.styles()
     ui.links(pages)
     st.html(f'''<style>.st-key-routes a[href="{current.url_path}"] {{
         color:var(--ri-accent);box-shadow:inset 0 -3px var(--ri-accent);font-weight:700}}</style>''')

@@ -21,7 +21,7 @@ from src.retention_policy import CENT, Campaign, evaluate_targets, money, select
 
 
 NAMES = {"A": "Heuristic", "B": "Churn-only", "C": "Expected value"}
-COLORS = {"A": "#64748B", "B": "#2563EB", "C": "#0F766E"}
+COLORS = {"A": "var(--ri-muted)", "B": "var(--ri-accent)", "C": "var(--ri-teal)"}
 RULES = {"A": "Longest inactivity", "B": "Highest churn risk", "C": "Highest positive net value"}
 DEFAULTS = dict(budget=config.BUDGET_USD, cost=config.OFFER_COST_USD,
                 margin=round(config.GROSS_MARGIN * 100), save=round(config.SAVE_RATE * 100))

@@ -1,5 +1,21 @@
 # RetainIQ 2.0 verification log
 
+## 5 · Data Cleaning — pass
+
+`app/views/cleaning.py` and page tests. `-k cleaning` passed 1. Checked source, retained, duplicate, anonymous and cancellation counts, threshold, multi-country IDs, Q4 treatment and two downloads. All values use the profile and aggregate reports. No ingestion run.
+
+## 4 · Overview — pass
+
+`app/views/overview.py` and `tests/test_redesign.py`. Page gates below use `python -m pytest -q tests/test_redesign.py -W error --tb=short -k NAME` and check both palettes, report text and chart counts. `overview` passed 1, including June selection and September baseline. `node shortcuts.cjs` verified all four destinations in Chrome. Uses historical defaults, independent of simulator edits. Screenshots consolidated at phase 12.
+
+## 3 · Themes — pass
+
+`app/navigation.py`, `design.css`, `style.css`, `simulator.py` and route tests. `python -m pytest -q tests/test_redesign.py -W error` passed. `node theme.cjs` on port 8574 verified dark background, $5,100 budget and navigation round trip. Captured `riq-qa/theme.png`. Native Streamlit uses a light base with CSS overrides for session colors. Browser chrome and native popup styling can vary by version. Legacy light report images remain during migration.
+
+## 2 · Navigation — pass
+
+Moved original page to `app/simulator.py`. Added `app/navigation.py`, thin entry point, nine `app/views` scripts, `tests/test_redesign.py` and route-aware dashboard setup. `python -m pytest -q tests/test_redesign.py tests/test_dashboard.py -W error --tb=short -x` passed 21. Native active link appeared on direct `/simulator` in Chrome (temporary `opencode/nav.png`). Budget and customer survived all routes. Transitional reports remain available during migration. Corrected a duplicate default on the policy selector.
+
 Local work starts at `44982f5`. No authorization to publish, push, redeploy or submit. The existing Community Cloud app remains the public baseline. Use Windows `vnv/python.exe -s` for Python commands below. The assignment's B4 interpretation, historical workbook commit and unconfirmed submission remain open.
 
 ## 0 · Audit and plan
