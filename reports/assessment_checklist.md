@@ -30,16 +30,16 @@
 | Status | ID | Evidence |
 |---|---|---|
 | Pass | UI1 | The [public dashboard](https://retainiqcustomer.streamlit.app/) opened in a fresh browser without login. September A/B/C profits and ROI matched offline results. June and March C profits also matched. |
-| Local pass | UI2–UI5 | [Streamlit tests](../tests/test_dashboard.py) vary budget, cost, margin and save rate and reset defaults. [Capacity tests](../tests/test_final_qa.py) check all 40,200 budget, price and distinct cohort-size combinations. |
-| Local pass | UI6 | Cards and chart match offline net profit, ROI, target count, expenditure and unused budget across all three windows. |
-| Local pass | UI7 | The lookup covers 12,908 customer-window records across 4,998 surrogate IDs. Tests verify complete option lists, risk, spend, EV, Target/Skip, ranks 333 and 334 and budget changes. |
-| Local pass | UI8–UI9 | [App](../app/streamlit_app.py) reads hash-checked scores and separate outcomes. Missing files, invalid optional reports, zero budget and no positive EV have explicit states. Browser checks covered desktop and mobile widths, keyboard, search, window and policy switching, reset and overflow. |
+| Pass | UI2–UI5 | All four sliders and reset worked in the public app. Local [capacity tests](../tests/test_final_qa.py) check all 40,200 budget, price and distinct cohort-size combinations. |
+| Pass | UI6 | [Streamlit tests](../tests/test_dashboard.py) match all three windows to offline results. The public September cards matched profit, ROI, target count, expenditure and unused budget. |
+| Pass | UI7 | The lookup covers 12,908 customer-window records across 4,998 surrogate IDs. Local tests verify complete option lists, risk, spend, EV, Target/Skip, ranks 333 and 334 and budget changes. The public lookup changed IQ-1425 from Skip to Target when the budget increased from $5,000 to $5,100. |
+| Pass | UI8–UI9 | [App](../app/streamlit_app.py) reads hash-checked scores and separate outcomes. Missing files, invalid optional reports, zero budget and no positive EV have explicit states. Local browser checks covered desktop and mobile widths, keyboard, search, window and policy switching, reset and overflow. |
 | Pass | Public source | The [repository](https://github.com/Prishu-04/RetainIQ-Customer-Churn-Intelligence-and-Retention-Optimization) returned public visibility without authentication. Public `main` included `c3b4b91` at verification. This check does not certify later local edits. |
 | Open | Submission | No confirmation of form submission or submission time. The [specification](../specification.md) records a deadline of 31 December 2026 at noon IST. |
 
 ## Stretch evidence
 
-The signed-out browser check covered all four sliders, reset, window switching, lookup and the default uncertainty view. Increasing the budget from $5,000 to $5,100 changed `IQ-1425` at rank 334 from Skip to Target. The new optional report picker is a separate local change outside that public check.
+In a signed-out public session, Model Performance, Data Quality, Customer Slice Audit and Probability Calibration each loaded their charts. Policy C remained at $13,007.46 simulated profit and 260.41% ROI through all four selections. The bootstrap interval plot and heatmap loaded and the budget slider still updated the campaign. The post-deployment dashboard, final QA and policy regression run passed 43 tests in 26.96 seconds locally.
 
 | Status | ID | Evidence |
 |---|---|---|
